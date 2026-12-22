@@ -51,12 +51,14 @@ has_tidal() {
       -e 'import Sound.Tidal.Context' >/dev/null 2>&1
 }
 
-# run_sclang CODE: runs SuperCollider code without opening a window.
+# run_sclang SECONDS CODE: runs SuperCollider code without opening a window.
+# After an error SuperCollider waits instead of quitting, so stop it after
+# SECONDS (0 means no limit).
 run_sclang() {
   local script result=0
   script="$(mktemp -t agentic-music)"
-  echo "$1" >"$script"
-  "$SCLANG" "$script" </dev/null || result=$?
+  echo "$2" >"$script"
+  perl -e 'alarm shift; exec @ARGV' "$1" "$SCLANG" "$script" </dev/null || result=$?
   rm -f "$script"
   return $result
 }
@@ -64,7 +66,7 @@ run_sclang() {
 # Asks SuperCollider whether it can see SuperDirt. Makes no sound.
 superdirt_loads() {
   has_supercollider &&
-    run_sclang "if('SuperDirt'.asClass.notNull) { 0.exit } { 1.exit };" >/dev/null 2>&1
+    run_sclang 60 "if('SuperDirt'.asClass.notNil) { 0.exit } { 1.exit };" >/dev/null 2>&1
 }
 
 has_all_quarks() {
@@ -78,7 +80,7 @@ has_all_quarks() {
 # Quarks can report success after a failed download, so check the result.
 install_quarks() {
   echo "==> Installing SuperDirt, Vowel and Dirt-Samples with Quarks"
-  run_sclang "
+  run_sclang 0 "
     try {
       Quarks.install(\"Vowel\", \"$VOWEL_COMMIT\");
       Quarks.install(\"Dirt-Samples\", \"$SAMPLES_COMMIT\");
