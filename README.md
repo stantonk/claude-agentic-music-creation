@@ -1,7 +1,12 @@
 # agentic-music
 
-Compose music with code while it plays. [Tidal](https://tidalcycles.org) runs the
-patterns and SuperCollider makes the sound, both in the background.
+Make music by talking to [Claude Code](https://claude.com/claude-code). Describe what you
+want, or record yourself singing or playing it. Claude turns it into music, and you hear
+each change live, without the song stopping.
+
+Under the hood, Claude writes short patterns in [Tidal](https://tidalcycles.org), a
+language for making music with code, and SuperCollider turns them into sound. Both run in
+the background. You can also write the patterns yourself.
 
 ## Install (macOS, needs Homebrew)
 
