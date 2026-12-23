@@ -1,17 +1,20 @@
 #!/bin/bash
-# Installs what the live engine needs: SuperCollider, SuperDirt and Tidal (macOS).
+# Installs what the live engine needs: SuperCollider, SuperDirt, Tidal, and
+# better sounds than the stock samples (macOS).
 #
 #   scripts/install.sh --check   report what is installed; changes nothing
 #   scripts/install.sh           install whatever is missing
 #
 # Safe to re-run. It never uses sudo or edits your shell config.
-# SuperDirt, Vowel and Dirt-Samples are installed with Quarks, SuperCollider's
-# built-in package manager. If you already have them, Quarks switches them to
+# SuperDirt, Vowel, Dirt-Samples and tidal-drum-machines are installed with
+# Quarks, SuperCollider's built-in package manager. If you already have them, Quarks switches them to
 # the versions below.
 #
 # To undo:
 #   in SuperCollider, run Quarks.uninstall("SuperDirt"), and the same for
-#   "Vowel" and "Dirt-Samples", then delete their folders in $QUARKS
+#   "Vowel", "Dirt-Samples" and "tidal-drum-machines", then delete their
+#   folders in $QUARKS
+#   delete $PLUGINS
 #   brew uninstall --cask supercollider; brew uninstall ghcup
 #   delete .tidal-env in this repo
 #   delete ~/.ghcup and ~/.cabal, if you use Haskell for nothing else
@@ -25,9 +28,16 @@ TIDAL_VERSION=1.10.3
 SUPERDIRT_COMMIT=c7f32998572984705d340e7c1b9ed9ad998a39b6 # v1.7.4
 VOWEL_COMMIT=ab59caa870201ecf2604b3efdd2196e21a8b5446
 SAMPLES_COMMIT=c74fc80f8db8038f6a33648ffef5ac00a07ad402
+DRUMS_COMMIT=6577395a4d05031728ced2ec3e5637fa89d8be48
+DRUMS_URL=https://github.com/geikha/tidal-drum-machines.git # states no licence
+
+# Synths and effects. Use the release that matches the SuperCollider version.
+PLUGINS_URL=https://github.com/supercollider/sc3-plugins/releases/download/Version-3.14.1/sc3-plugins-3.14.1-macOS.zip
+PLUGINS_SHA256=2bfaec480ae5cfb6fade96e1fb7ed4aac3d5e6b66ed7d3cdde6576d7b926f972
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 QUARKS="$HOME/Library/Application Support/SuperCollider/downloaded-quarks"
+PLUGINS="$HOME/Library/Application Support/SuperCollider/Extensions/SC3plugins"
 SCLANG=/Applications/SuperCollider.app/Contents/MacOS/sclang
 GHC="$HOME/.ghcup/bin/ghc-$GHC_VERSION"
 CABAL="$HOME/.ghcup/bin/cabal-$CABAL_VERSION"
@@ -63,28 +73,33 @@ run_sclang() {
   return $result
 }
 
-# Asks SuperCollider whether it can see SuperDirt. Makes no sound.
-superdirt_loads() {
+# class_loads NAME: asks SuperCollider whether it can see a class. Makes no sound.
+class_loads() {
   has_supercollider &&
-    run_sclang 60 "if('SuperDirt'.asClass.notNil) { 0.exit } { 1.exit };" >/dev/null 2>&1
+    run_sclang 60 "if('$1'.asClass.notNil) { 0.exit } { 1.exit };" >/dev/null 2>&1
 }
 
 has_all_quarks() {
   has_quark Vowel "$VOWEL_COMMIT" &&
     has_quark Dirt-Samples "$SAMPLES_COMMIT" &&
     has_quark SuperDirt "$SUPERDIRT_COMMIT" &&
-    superdirt_loads
+    has_quark tidal-drum-machines "$DRUMS_COMMIT" &&
+    class_loads SuperDirt
 }
+
+# MdaPiano is one of the plugins; SuperDirt's superpiano uses it.
+has_plugins() { [ -d "$PLUGINS" ] && class_loads MdaPiano; }
 
 # SuperDirt goes last so that it uses the pinned Vowel and Dirt-Samples.
 # Quarks can report success after a failed download, so check the result.
 install_quarks() {
-  echo "==> Installing SuperDirt, Vowel and Dirt-Samples with Quarks"
+  echo "==> Installing SuperDirt and its samples with Quarks"
   run_sclang 0 "
     try {
       Quarks.install(\"Vowel\", \"$VOWEL_COMMIT\");
       Quarks.install(\"Dirt-Samples\", \"$SAMPLES_COMMIT\");
       Quarks.install(\"SuperDirt\", \"$SUPERDIRT_COMMIT\");
+      Quarks.install(\"$DRUMS_URL\", \"$DRUMS_COMMIT\");
       0.exit;
     } { |error|
       error.reportError;
@@ -94,6 +109,26 @@ install_quarks() {
     echo "ERROR: Quarks did not install everything; see the output above." >&2
     exit 1
   fi
+}
+
+install_plugins() {
+  local tmp
+  if [ -e "$PLUGINS" ]; then
+    echo "ERROR: $PLUGINS exists but SuperCollider can't load it." >&2
+    echo "Move it out of the way, then re-run this script." >&2
+    exit 1
+  fi
+  echo "==> Downloading sc3-plugins"
+  tmp="$(mktemp -d)"
+  curl -fL --progress-bar -o "$tmp/plugins.zip" "$PLUGINS_URL"
+  if ! echo "$PLUGINS_SHA256  $tmp/plugins.zip" | shasum -a 256 -c - >/dev/null; then
+    echo "ERROR: the sc3-plugins download doesn't match its checksum." >&2
+    exit 1
+  fi
+  unzip -q "$tmp/plugins.zip" -d "$tmp/SC3plugins"
+  mkdir -p "$(dirname "$PLUGINS")"
+  mv "$tmp/SC3plugins" "$PLUGINS"
+  rm -r "$tmp"
 }
 
 install_all() {
@@ -106,6 +141,7 @@ install_all() {
   # Sound
   has_supercollider || brew install --cask supercollider
   has_all_quarks || install_quarks
+  has_plugins || install_plugins
 
   # Patterns
   has_ghcup || brew install ghcup
@@ -137,7 +173,9 @@ check_all() {
   report "Vowel" has_quark Vowel "$VOWEL_COMMIT"
   report "Dirt-Samples" has_quark Dirt-Samples "$SAMPLES_COMMIT"
   report "SuperDirt" has_quark SuperDirt "$SUPERDIRT_COMMIT"
-  report "SuperDirt loads in SuperCollider" superdirt_loads
+  report "tidal-drum-machines" has_quark tidal-drum-machines "$DRUMS_COMMIT"
+  report "SuperDirt loads in SuperCollider" class_loads SuperDirt
+  report "sc3-plugins load in SuperCollider" has_plugins
   report "ghcup" has_ghcup
   report "GHC $GHC_VERSION" has_ghc
   report "cabal $CABAL_VERSION" has_cabal

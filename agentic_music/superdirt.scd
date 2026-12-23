@@ -9,6 +9,11 @@ s.latency = 0.3;
 s.waitForBoot {
 	~dirt = SuperDirt(2, s);
 	~dirt.loadSoundFiles;
+	// Folders such as RolandTR909/rolandtr909-bd become names such as rolandtr909bd.
+	~dirt.loadSoundFiles(
+		Quarks.folder +/+ "tidal-drum-machines/machines/*/*",
+		namingFunction: { |path| path.basename.replace("-", "") }
+	);
 	s.sync; // wait for the samples, so the first pattern is heard
 	~dirt.start(57120, 0 ! 12);
 };

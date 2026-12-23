@@ -7,6 +7,8 @@ import tempfile
 import time
 import unittest
 
+from agentic_music.engine import LOG
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -39,6 +41,10 @@ class EngineTest(unittest.TestCase):
 
         good = self.send('d1 $ sound "bd*4" # gain 0')
         self.assertEqual((0, "ok\n"), (good.returncode, good.stdout))
+
+        self.send('d2 $ sound "rolandtr909bd*4" # gain 0')
+        time.sleep(1)
+        self.assertNotIn("no synth or sample named", LOG.read_text())
 
         bad = self.send('d1 $ sund "bd"')
         self.assertEqual(1, bad.returncode)
