@@ -22,11 +22,29 @@ Then, in this folder:
 
     scripts/install.sh
 
-It installs everything else: SuperCollider, Tidal, the synths and the drum samples. It is
+It installs everything else: SuperCollider, Tidal, the synths and the samples. It is
 safe to run again, and `scripts/install.sh --check` shows what is missing.
 
 The drum samples come from [tidal-drum-machines](https://github.com/geikha/tidal-drum-machines),
 which doesn't state a license. Keep that in mind if you plan to release music made with them.
+
+The real instruments are free to make music with, and take about 3.5 GB:
+
+| Instrument | Recordings |
+|---|---|
+| Rock drums | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) by Karoryfer Samples |
+| Jazz drums | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples |
+| Two electric guitars | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) by Karoryfer Samples |
+| Archtop guitar | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) by Karoryfer Samples |
+| Bass guitar | [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) by Karoryfer Samples |
+| Double bass | [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) by Karoryfer Samples |
+| Alto saxophone | [Weresax](https://github.com/sfzinstruments/karoryfer.weresax) by Karoryfer Samples |
+| Grand piano | [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) by Akai |
+| Rhodes electric piano | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeffrey Learman, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| Orchestra | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios |
+| Tenor saxophone, harmonica, mallets, kalimba | [VCSL](https://github.com/sgossner/VCSL) by Versilian Studios |
+
+All but the Rhodes are public domain.
 
 ## Play
 

@@ -14,7 +14,7 @@
 #   in SuperCollider, run Quarks.uninstall("SuperDirt"), and the same for
 #   "Vowel", "Dirt-Samples" and "tidal-drum-machines", then delete their
 #   folders in $QUARKS
-#   delete $PLUGINS
+#   delete $PLUGINS and $INSTRUMENTS
 #   brew uninstall --cask supercollider; brew uninstall ghcup
 #   delete .tidal-env in this repo
 #   delete ~/.ghcup and ~/.cabal, if you use Haskell for nothing else
@@ -35,9 +35,11 @@ DRUMS_URL=https://github.com/geikha/tidal-drum-machines.git # states no licence
 PLUGINS_URL=https://github.com/supercollider/sc3-plugins/releases/download/Version-3.14.1/sc3-plugins-3.14.1-macOS.zip
 PLUGINS_SHA256=2bfaec480ae5cfb6fade96e1fb7ed4aac3d5e6b66ed7d3cdde6576d7b926f972
 
+GITHUB=https://github.com
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 QUARKS="$HOME/Library/Application Support/SuperCollider/downloaded-quarks"
 PLUGINS="$HOME/Library/Application Support/SuperCollider/Extensions/SC3plugins"
+INSTRUMENTS="$HOME/Library/Application Support/SuperCollider/real-instruments"
 SCLANG=/Applications/SuperCollider.app/Contents/MacOS/sclang
 GHC="$HOME/.ghcup/bin/ghc-$GHC_VERSION"
 CABAL="$HOME/.ghcup/bin/cabal-$CABAL_VERSION"
@@ -131,6 +133,68 @@ install_plugins() {
   rm -r "$tmp"
 }
 
+# each_instrument COMMAND: runs COMMAND LABEL REPOSITORY COMMIT PATTERN... for each set
+# of real instrument recordings. All are free to make music with. They are public domain,
+# except the Rhodes, which is CC BY 4.0. The patterns choose the files worth having,
+# because the whole libraries are several times bigger.
+each_instrument() {
+  "$1" "rock drums" sfzinstruments/karoryfer.big-rusty-drums f07ce00df34a46b6b08375be56fe116cf15782bc \
+    /Samples/kick_24/kick/ '/Samples/tom_*/center/' \
+    /Samples/snare_14/center/ /Samples/snare_14/rimshot/ /Samples/snare_14/sidestick/ \
+    /Samples/hihat_14/cl/ /Samples/hihat_14/lc/ /Samples/hihat_14/qo/ /Samples/hihat_14/open/ \
+    /Samples/crash_17/cr/ /Samples/crash_sizzle_17/cr/ \
+    /Samples/ride_22/rd/ /Samples/ride_22/bl/
+  "$1" "jazz drums" sfzinstruments/virtuosity_drums 9f04cf9a734527edfbb0a4eee1f674e45bbf71bc \
+    /Samples/mid/ /Samples/kickmic/kick/ /Samples/snaremic/snare/
+  "$1" "two electric guitars" sfzinstruments/karoryfer.black-and-green-guitars b3b3249d37dc977a1a297bd2dc053e6d9b6b805c \
+    '/Samples/*/ord/*_f_*.wav' '/Samples/*/stac/'
+  "$1" "archtop guitar" sfzinstruments/karoryfer.shinyguitar 57243cca85277dbcc120ce17c6178032f93c80f3 \
+    /Samples/
+  "$1" "bass guitar" sfzinstruments/karoryfer.growlybass 4f483268fc66b5a6d5781d421c0d11b8d08d3fc6 \
+    /sustain/ /staccato/ /scrape/
+  "$1" "double bass" sfzinstruments/karoryfer.meatbass ac9e859564bda286ab5ec672d00ff1aa2fef2895 \
+    /Samples/pizz/ /Samples/arco/
+  "$1" "alto saxophone" sfzinstruments/karoryfer.weresax a4d756b21d2a573aca0d840cce7e71ba5effd4c6 \
+    /Samples/
+  "$1" "grand piano" sfzinstruments/SplendidGrandPiano 1c595d827b7fd7f0be3134aaed0f90b3662a09cf \
+    /Samples/
+  "$1" "Rhodes electric piano" sfzinstruments/jlearman.jRhodes3d 4508215a0ec6613a2af19d6f4dc7b329e0e7bba0 \
+    /jRhodes3d-st/
+  "$1" "orchestra" sgossner/VSCO-2-CE 440300901dfe9275fd84e0b7763af1f8443ae62e \
+    /Strings/ /Woodwinds/ '/Brass/F Horn/' '/Brass/Tenor Trombone/' /Brass/Trumpet/ /Brass/Tuba/
+  "$1" "tenor saxophone, harmonica, mallets and kalimba" sgossner/VCSL c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e \
+    '/Aerophones/Reed Aerophones/Tenor Saxophone/' \
+    '/Aerophones/Free Aerophones/Harmonica-Hohner-Super64/' \
+    '/Idiophones/Struck Idiophones/Vibraphone/' '/Idiophones/Struck Idiophones/Marimba/' \
+    '/Idiophones/Struck Idiophones/Glockenspiel/' '/Idiophones/Plucked Idiophones/Kalimba, Kenya/'
+}
+
+# has_instrument REPOSITORY COMMIT
+has_instrument() {
+  [ "$(git -C "$INSTRUMENTS/${1##*/}" rev-parse HEAD 2>/dev/null)" = "$2" ]
+}
+
+report_instrument() { report "$1" has_instrument "$2" "$3"; }
+
+# Downloads only the files that match the patterns.
+install_instrument() {
+  local label="$1" repository="$2" commit="$3" folder="$INSTRUMENTS/${2##*/}" tmp
+  shift 3
+  if has_instrument "$repository" "$commit"; then return; fi
+  if [ -e "$folder" ]; then
+    echo "ERROR: $folder exists but isn't the expected version." >&2
+    echo "Move it out of the way, then re-run this script." >&2
+    exit 1
+  fi
+  echo "==> Downloading the $label"
+  mkdir -p "$INSTRUMENTS"
+  tmp="$(mktemp -d "$INSTRUMENTS/.download.XXXXXX")"
+  git clone --quiet --filter=blob:none --no-checkout "$GITHUB/$repository" "$tmp"
+  git -C "$tmp" sparse-checkout set --no-cone '/LICENSE*' '/README*' "$@"
+  git -C "$tmp" -c advice.detachedHead=false checkout --progress "$commit"
+  mv "$tmp" "$folder"
+}
+
 install_all() {
   if ! command -v brew >/dev/null; then echo "ERROR: Homebrew is required." >&2; exit 1; fi
   if ! xcode-select -p >/dev/null; then
@@ -142,6 +206,7 @@ install_all() {
   has_supercollider || brew install --cask supercollider
   has_all_quarks || install_quarks
   has_plugins || install_plugins
+  each_instrument install_instrument
 
   # Patterns
   has_ghcup || brew install ghcup
@@ -176,6 +241,7 @@ check_all() {
   report "tidal-drum-machines" has_quark tidal-drum-machines "$DRUMS_COMMIT"
   report "SuperDirt loads in SuperCollider" class_loads SuperDirt
   report "sc3-plugins load in SuperCollider" has_plugins
+  each_instrument report_instrument
   report "ghcup" has_ghcup
   report "GHC $GHC_VERSION" has_ghc
   report "cabal $CABAL_VERSION" has_cabal
