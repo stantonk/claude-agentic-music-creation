@@ -28,6 +28,51 @@ pattern keeps playing. Ctrl-C in the engine's terminal stops everything.
 - A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
 - Patterns are Haskell code and can do anything your user can. Only send ones you trust.
 
+## What you can try
+
+You don't need to know Tidal. Start the engine, open [Claude Code](https://claude.com/claude-code)
+in this folder, and describe what you want to hear. Claude writes the patterns and
+sends them while the music plays. All of these have worked for us:
+
+**Describe it**
+
+- Build a groove one piece at a time: "four on the floor, 120 bpm", then "the bass is
+  too uniform, we need some syncopation"
+- Give a chord progression in Roman numerals: "a bass line of the root notes in a
+  I – V – vi – IV progression". Chord names work too: "Em D A Bm"
+- Start from a feeling: "make some soft piano music", or "Radiohead meets M83, like
+  crawling inside a machine and finding a world of wonder"
+
+**Play it or sing it**
+
+Record a voice memo and paste the path to the file. There is no transcription command
+here: Claude writes a small script to find the notes, and you correct it by ear.
+
+- Sing, hum or whistle a melody, and hear it played on a synth
+- Record a guitar solo, and have a synth play it with your timing and bends
+- Ask for a click track to play along to. It makes the timing much easier to work out
+- Best results: one note at a time, no music in the background, and say what you played
+  if you know ("that G is a pull-off")
+
+**React to it**
+
+- Say what you hear, in any words: "too video-game-ey", "it goes sour", "the bass is
+  too clean", "a little too national anthem-y"
+- Mark the notes you mean: "chords on 1\* 2 3 4\* 5 6 7\*"
+- Shape the song: "a pause, then the piano alone, then again with the drums", or "end
+  it the same way it starts"
+- Ask to hear one spot again, or to undo a change
+
+**Make it together**
+
+- Ask for a harmony to your melody, panned to one side. Ask a sub-agent for another one
+  on the other side
+- Leave a gap in the song and fill it yourself
+- Ask why a chord sounds sad, or what would make it sadder
+- Ask Claude to write a song of its own, then tell it what you heard in it
+
+Claude can't hear the music. It works from the notes and numbers, so your ears decide.
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:
