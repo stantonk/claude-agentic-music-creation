@@ -1,0 +1,33 @@
+# agentic-music
+
+Compose music with code while it plays. [Tidal](https://tidalcycles.org) runs the
+patterns and SuperCollider makes the sound, both in the background.
+
+## Install (macOS, needs Homebrew)
+
+    scripts/install.sh
+
+## Play
+
+Start the engine and leave it running:
+
+    python -m agentic_music.engine
+
+From another terminal, send patterns. Each one replaces what that channel
+(`d1`, `d2`, ...) was playing, without stopping the music:
+
+    python -m agentic_music.send 'd1 $ sound "bd sn"'
+    python -m agentic_music.send 'd2 $ sound "hh*8" # gain 0.8'
+    python -m agentic_music.send 'hush'
+
+`send` prints `ok`, or prints the error and exits 1. After an error, the old
+pattern keeps playing. Ctrl-C in the engine's terminal stops everything.
+
+- A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
+- Patterns are Haskell code and can do anything your user can. Only send ones you trust.
+
+## Test
+
+Silent, but the engine must not be running:
+
+    python -m unittest
