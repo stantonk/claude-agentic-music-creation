@@ -62,8 +62,9 @@ You don't need to know Tidal. All of these have worked for us:
 
 **Play it or sing it**
 
-Record a voice memo and paste the path to the file. There is no transcription command
-here: Claude writes a small script to find the notes, and you correct it by ear.
+Record a voice memo and paste the path to the file. Claude runs or adapts one of the
+[example scripts](#find-the-notes-in-a-recording) to find the notes, and you correct it
+by ear.
 
 - Sing, hum or whistle a melody, and hear it played on a synth
 - Record a guitar solo, and have a synth play it with your timing and bends
@@ -115,6 +116,25 @@ Save what the engine is playing to a WAV file, from another terminal:
 
 Ctrl-C stops the recording, and the music keeps playing. Add `--seconds 80` to stop
 by itself. An existing file is never overwritten.
+
+## Find the notes in a recording
+
+These are cleaned-up versions of the scripts Claude wrote for our recordings. They run on
+your Mac and upload nothing. Convert the recording first, then pick the script that fits:
+
+    afconvert -f WAVE -d LEI16@16000 -c 1 memo.m4a memo.wav
+    python3 -m examples.voice memo.wav
+
+| Script | For | How it finds the notes |
+|---|---|---|
+| [`examples/whistle.py`](examples/whistle.py) | Whistling | The loudest frequency in an FFT, snapped to the nearest note like Auto-Tune, after allowing for a whistle that's a bit sharp or flat |
+| [`examples/voice.py`](examples/voice.py) | Humming and singing | YIN: how long the sound takes to repeat |
+| [`examples/guitar.py`](examples/guitar.py) | Guitar, pluck by pluck | Jumps in volume, then YIN, plus an FFT of what is ringing |
+| [`examples/solo.py`](examples/solo.py) | Guitar solos with bends | The loudest frequency in the lead's range, followed over time |
+
+They share [`examples/audio.py`](examples/audio.py), which has the FFT and YIN. They print
+times and notes, not a finished pattern: fitting those to a beat is still up to you and
+Claude. Expect some wrong notes, and change the limits in the script to suit your recording.
 
 ## Test
 

@@ -69,8 +69,9 @@ To check a long song quickly, raise its `setcps` in the copy you check.
 
 ## Turning a recording into notes
 
-- Convert it with `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, then write a
-  small script to track the pitch.
+- Convert it with `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, then run the
+  script in `examples/` that fits: `whistle`, `voice`, `guitar` or `solo`. Adapt a copy
+  if the recording needs it.
 - Find the range first. A whistle can be two octaves above a voice.
 - Look for the long notes and the beat they land on, then fit the quick ones between.
 - Say which notes you are unsure of. If the timing won't settle, offer a click track.
