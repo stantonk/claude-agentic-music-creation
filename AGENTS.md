@@ -69,9 +69,25 @@ To check a long song quickly, raise its `setcps` in the copy you check.
 
 ## Turning a recording into notes
 
-- Convert it with `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, then run the
-  script in `examples/` that fits: `whistle`, `voice`, `guitar` or `solo`. Adapt a copy
-  if the recording needs it.
+- Convert it with `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, then find
+  the notes, with your own script or one from `examples/`.
 - Find the range first. A whistle can be two octaves above a voice.
 - Look for the long notes and the beat they land on, then fit the quick ones between.
 - Say which notes you are unsure of. If the timing won't settle, offer a click track.
+
+## The example scripts
+
+`examples/` has scripts that found the notes in earlier recordings. Run one with
+`python3 -m examples.voice out.wav`:
+
+- `whistle`: whistling. Takes the loudest frequency, and allows for being out of tune.
+- `voice`: humming and singing, where an overtone can be louder than the note.
+- `guitar`: each pluck, its note, and what else is ringing.
+- `solo`: a lead guitar, following its slides and bends.
+
+They are starting points, not the toolset. Each one was made up on the spot for one
+person's recording, and that is the real way of working here: notice what this person
+is trying to do, and build whatever helps. Change a script, combine them, or write
+something new. Beatboxing, tapping on a table, chords, or a sound nobody has tried yet
+all deserve their own answer. Never turn an idea down, or squeeze it into one of these
+scripts, because no example covers it.
