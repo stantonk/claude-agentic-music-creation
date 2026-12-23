@@ -14,30 +14,26 @@ the background. You can also write the patterns yourself.
 
 ## Play
 
-Start the engine and leave it running:
+1. Start the engine and leave it running:
 
-    python -m agentic_music.engine
+       python -m agentic_music.engine
 
-From another terminal, send patterns. Each one replaces what that channel
-(`d1`, `d2`, ...) was playing, without stopping the music:
+2. In another terminal, open Claude Code in this folder:
 
-    python -m agentic_music.send 'd1 $ sound "bd sn"'
-    python -m agentic_music.send 'd2 $ sound "hh*8" # gain 0.8'
-    python -m agentic_music.send 'hush'
+       claude
 
-`send` prints `ok`, or prints the error and exits 1. After an error, the old
-pattern keeps playing. Ctrl-C in the engine's terminal stops everything.
+3. Tell it what you want to hear:
 
-- A `WARNING` after `ok` means the sound has stopped or will be distorted.
-- The engine uses the Mac's current sound output. To change it, restart the engine.
-- A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
-- Patterns are Haskell code and can do anything your user can. Only send ones you trust.
+   > Read the README. The engine is running. Start with a four on the floor groove at 120 bpm.
+
+Claude writes the pattern and sends it to the engine, and you hear it. Then keep talking:
+"add a bass line", "less distorted", "bring the drums back". Claude sends each change
+while the music plays. Say "stop" for silence. Ctrl-C in the engine's terminal shuts
+everything down.
 
 ## What you can try
 
-You don't need to know Tidal. Start the engine, open [Claude Code](https://claude.com/claude-code)
-in this folder, and describe what you want to hear. Claude writes the patterns and
-sends them while the music plays. All of these have worked for us:
+You don't need to know Tidal. All of these have worked for us:
 
 **Describe it**
 
@@ -77,6 +73,23 @@ here: Claude writes a small script to find the notes, and you correct it by ear.
 - Ask Claude to write a song of its own, then tell it what you heard in it
 
 Claude can't hear the music. It works from the notes and numbers, so your ears decide.
+
+## What Claude sends
+
+Claude runs this command for you, and you can run it yourself. Each pattern replaces
+what that channel (`d1`, `d2`, ...) was playing, without stopping the music:
+
+    python -m agentic_music.send 'd1 $ sound "bd sn"'
+    python -m agentic_music.send 'd2 $ sound "hh*8" # gain 0.8'
+    python -m agentic_music.send 'hush'
+
+`send` prints `ok`, or prints the error and exits 1. After an error, the old
+pattern keeps playing.
+
+- A `WARNING` after `ok` means the sound has stopped or will be distorted.
+- The engine uses the Mac's current sound output. To change it, restart the engine.
+- A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
+- Patterns are Haskell code and can do anything your user can. Only send ones you trust.
 
 ## Record
 
