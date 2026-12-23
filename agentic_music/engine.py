@@ -6,6 +6,7 @@ import os
 import pathlib
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -16,6 +17,7 @@ from agentic_music.tidal import TidalSession
 
 SCLANG = pathlib.Path("/Applications/SuperCollider.app/Contents/MacOS/sclang")
 SUPERDIRT_PORT = 57120
+SCSYNTH_PORT = 57110
 SOCKET = REPO / ".engine.sock"
 LOG = REPO / ".superdirt.log"
 
@@ -72,6 +74,25 @@ def wait_for_superdirt(process, timeout=60):
         time.sleep(0.1)
 
 
+def audio_problem(port=SCSYNTH_PORT):
+    """Asks SuperCollider how fast its audio is running. Returns a warning, or None."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
+        client.settimeout(1)
+        client.sendto(b"/status\0,\0\0\0", ("127.0.0.1", port))
+        try:
+            answer = client.recv(1024)
+        except OSError:
+            return "Sound has stopped. Restart the engine."
+    expected, actual = struct.unpack(">dd", answer[-16:])  # the last two values
+    if abs(actual - expected) > expected * 0.02:
+        return (
+            f"Sound will be distorted: it is made for {expected:.0f} Hz but playing at "
+            f"{actual:.0f} Hz. Bluetooth headphones do this while their microphone is in "
+            "use. Restart the engine once it isn't."
+        )
+    return None
+
+
 def read_log():
     return LOG.read_text(errors="replace")
 
@@ -118,7 +139,8 @@ def reply(client, tidal):
     print(code, flush=True)
     try:
         tidal.send(code)
-        answer = "ok"
+        problem = audio_problem()
+        answer = f"ok\n{problem}" if problem else "ok"
     except TidalError as error:
         print(error, file=sys.stderr, flush=True)
         answer = f"error\n{error}"

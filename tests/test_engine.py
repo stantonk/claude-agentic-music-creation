@@ -39,8 +39,12 @@ class EngineTest(unittest.TestCase):
         engine = self.start_engine()
         self.assertEqual(0o600, pathlib.Path(self.socket_path).stat().st_mode & 0o777)
 
+        assertions = subprocess.run(["pmset", "-g", "assertions"], capture_output=True, text=True)
+        self.assertIn("audio-out", assertions.stdout)
+        self.assertNotIn("audio-in", assertions.stdout)
+
         good = self.send('d1 $ sound "bd*4" # gain 0')
-        self.assertEqual((0, "ok\n"), (good.returncode, good.stdout))
+        self.assertEqual((0, "ok\n", ""), (good.returncode, good.stdout, good.stderr))
 
         self.send('d2 $ sound "rolandtr909bd*4" # gain 0')
         time.sleep(1)

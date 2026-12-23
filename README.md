@@ -23,11 +23,14 @@ From another terminal, send patterns. Each one replaces what that channel
 `send` prints `ok`, or prints the error and exits 1. After an error, the old
 pattern keeps playing. Ctrl-C in the engine's terminal stops everything.
 
+- A `WARNING` after `ok` means the sound has stopped or will be distorted.
+- The engine uses the Mac's current sound output. To change it, restart the engine.
 - A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
 - Patterns are Haskell code and can do anything your user can. Only send ones you trust.
 
 ## Test
 
-Silent, but the engine must not be running:
+These play no notes, but `test_engine` starts SuperCollider on the current sound
+output. The engine must not be running:
 
     python -m unittest
