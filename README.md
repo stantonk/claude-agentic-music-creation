@@ -28,6 +28,15 @@ pattern keeps playing. Ctrl-C in the engine's terminal stops everything.
 - A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
 - Patterns are Haskell code and can do anything your user can. Only send ones you trust.
 
+## Record
+
+Save what the engine is playing to a WAV file, from another terminal:
+
+    python -m agentic_music.record ~/Music/song.wav
+
+Ctrl-C stops the recording, and the music keeps playing. Add `--seconds 80` to stop
+by itself. An existing file is never overwritten.
+
 ## Test
 
 These play no notes, but `test_engine` starts SuperCollider on the current sound

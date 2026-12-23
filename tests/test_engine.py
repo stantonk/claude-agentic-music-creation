@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+import wave
 
 from agentic_music.engine import LOG
 
@@ -49,6 +50,15 @@ class EngineTest(unittest.TestCase):
         self.send('d2 $ sound "rolandtr909bd*4" # gain 0')
         time.sleep(1)
         self.assertNotIn("no synth or sample named", LOG.read_text())
+
+        recording = f"{pathlib.Path(self.socket_path).parent}/song.wav"
+        subprocess.run(
+            [sys.executable, "-m", "agentic_music.record", "--seconds", "1", recording],
+            cwd=REPO, check=True, capture_output=True, timeout=20,
+        )
+        with wave.open(recording) as saved:
+            self.assertEqual(2, saved.getnchannels())
+            self.assertAlmostEqual(1, saved.getnframes() / saved.getframerate(), delta=0.5)
 
         bad = self.send('d1 $ sund "bd"')
         self.assertEqual(1, bad.returncode)
