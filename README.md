@@ -8,15 +8,31 @@ Under the hood, Claude writes short patterns in [Tidal](https://tidalcycles.org)
 language for making music with code, and SuperCollider turns them into sound. Both run in
 the background. You can also write the patterns yourself.
 
-## Install (macOS, needs Homebrew)
+## Install
+
+You'll need:
+
+- A Mac. We've only tried this on one, with Apple silicon, so please report any trouble
+- [Claude Code](https://claude.com/claude-code)
+- [Homebrew](https://brew.sh)
+- Apple's command line tools, which include Python: `xcode-select --install`
+- About 4 GB of free space
+
+Then, in this folder:
 
     scripts/install.sh
+
+It installs everything else: SuperCollider, Tidal, the synths and the drum samples. It is
+safe to run again, and `scripts/install.sh --check` shows what is missing.
+
+The drum samples come from [tidal-drum-machines](https://github.com/geikha/tidal-drum-machines),
+which doesn't state a license. Keep that in mind if you plan to release music made with them.
 
 ## Play
 
 1. Start the engine and leave it running:
 
-       python -m agentic_music.engine
+       python3 -m agentic_music.engine
 
 2. In another terminal, open Claude Code in this folder:
 
@@ -79,9 +95,9 @@ Claude can't hear the music. It works from the notes and numbers, so your ears d
 Claude runs this command for you, and you can run it yourself. Each pattern replaces
 what that channel (`d1`, `d2`, ...) was playing, without stopping the music:
 
-    python -m agentic_music.send 'd1 $ sound "bd sn"'
-    python -m agentic_music.send 'd2 $ sound "hh*8" # gain 0.8'
-    python -m agentic_music.send 'hush'
+    python3 -m agentic_music.send 'd1 $ sound "bd sn"'
+    python3 -m agentic_music.send 'd2 $ sound "hh*8" # gain 0.8'
+    python3 -m agentic_music.send 'hush'
 
 `send` prints `ok`, or prints the error and exits 1. After an error, the old
 pattern keeps playing.
@@ -95,7 +111,7 @@ pattern keeps playing.
 
 Save what the engine is playing to a WAV file, from another terminal:
 
-    python -m agentic_music.record ~/Music/song.wav
+    python3 -m agentic_music.record ~/Music/song.wav
 
 Ctrl-C stops the recording, and the music keeps playing. Add `--seconds 80` to stop
 by itself. An existing file is never overwritten.
@@ -105,4 +121,4 @@ by itself. An existing file is never overwritten.
 These play no notes, but `test_engine` starts SuperCollider on the current sound
 output. The engine must not be running:
 
-    python -m unittest
+    python3 -m unittest
