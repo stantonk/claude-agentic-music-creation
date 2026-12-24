@@ -23,9 +23,12 @@ and a short title when it is pushed to the public repo.
 - Change one thing at a time, and keep the last version so you can go back. If they like
   a part, leave it alone.
 - Don't swap versions while they are listening.
-- To find a spot together, have them run `agentic_music.play` in their own terminal and tell
-  you the time. While it is open, change the song's file and send nothing: they hear it on
-  their next pause and play, and sending would leave its clock wrong.
+- To work through a song together, have them open it in their own terminal with
+  `python3 -m agentic_music.play song.tidal`. You both control that player. They have keys,
+  and you have `python3 -m agentic_music.remote` with `where`, `pause`, `play` or
+  `play 0:33`. "Pause" means pause the player. When they say "that note", ask it `where`.
+- While the player is open, change the song's file and use `play 0:33` to let them hear it.
+  Don't use `send`, which would leave the player's clock wrong.
 - Record audio only when asked. Analyse their recordings on this computer, and don't
   upload them anywhere without asking.
 - Talk about the music in plain words. Explain theory when they are curious.

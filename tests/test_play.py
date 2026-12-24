@@ -15,6 +15,7 @@ from agentic_music.play import DELAY
 from agentic_music.play import Player
 from agentic_music.play import SongError
 from agentic_music.play import keys
+from agentic_music.play import obey
 from agentic_music.play import read_song
 from agentic_music.play import status
 
@@ -156,6 +157,42 @@ class PlayerTest(unittest.TestCase):
         self.play_until(60)
         self.assertLess(len(status(self.player, 20)), 20)
 
+    def test_song_that_fails_leaves_the_old_one_playing(self):
+        self.play_until(38)
+        self.path.write_text(FUNK.replace("resetCycles", ""))
+        with self.assertRaises(SongError):
+            self.player.move(-5)
+        self.assertTrue(self.player.playing)
+        self.assertAlmostEqual(38, self.player.position())
+
+    def test_claude_can_ask_where_it_is(self):
+        self.play_until(38.5)
+        answer = obey(self.player, "where")
+        self.assertRegex(answer, r"^ok\n.*miles-of-faith.tidal, cycle 15.4\n▶ 0:38 / 3:47 .* chorus$")
+        self.assertEqual(1, len(self.sent))
+
+    def test_claude_can_pause_and_play_on(self):
+        self.play_until(38)
+        self.assertIn("⏸ 0:3", obey(self.player, "pause"))
+        self.assertIn("▶ 0:3", obey(self.player, "play"))
+        self.assertEqual("hush", self.sent[1])
+        self.assertIn("setCycle 15.2\n", self.sent[2])
+
+    def test_claude_can_play_from_a_time(self):
+        for spot, cycle in {"0:33": 13.2, "2:55": 70.0, "12.5": 5.0}.items():
+            with self.subTest(spot=spot):
+                self.assertIn("▶", obey(self.player, f"play {spot}"))
+                self.assertIn(f"setCycle {cycle}\n", self.sent[-1])
+
+    def test_claude_hears_about_mistakes(self):
+        self.play_until(38)
+        for request in ("play chorus", "stop", "play 1:2:3", ""):
+            with self.subTest(request=request):
+                self.assertRegex(obey(self.player, request), "^error\n.*where, pause, play")
+        self.path.write_text(FUNK.replace("resetCycles", ""))
+        self.assertRegex(obey(self.player, "play 0:33"), "^error\n.*resetCycles")
+        self.assertTrue(self.player.playing)
+
     def play_until(self, seconds):
         self.player.play()
         self.now += DELAY + seconds
@@ -187,6 +224,31 @@ class TerminalTest(unittest.TestCase):
         self.assertEqual(0, process.wait(5))
         self.assertIn("setCycle 0.0", self.received[0])
         self.assertEqual(["hush", "hush"], self.received[1:])
+
+    def test_claude_and_the_keys_control_the_same_player(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:00")
+        self.assertIn("▶ 0:33", self.remote("play", "0:33").stdout)
+        self.read_until(terminal, "▶ 0:33")
+        os.write(terminal, b" ")
+        self.read_until(terminal, "⏸ 0:3")
+        self.assertIn("⏸ 0:3", self.remote("where").stdout)
+
+    def test_remote_without_a_player(self):
+        result = self.remote("where")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("The player isn't open", result.stderr)
+
+    def test_broken_change_does_not_close_the_player(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:00")
+        self.song.write_text(FUNK.replace("resetCycles", ""))
+        os.write(terminal, b"\x1b[C")
+        self.read_until(terminal, "resetCycles")
+        self.read_until(terminal, "▶")
+        self.assertIsNone(process.poll())
 
     def test_ctrl_c_stops_the_sound(self):
         self.start_engine("ok")
@@ -253,6 +315,15 @@ class TerminalTest(unittest.TestCase):
         self.addCleanup(process.wait)
         self.addCleanup(process.kill)
         return process, terminal
+
+    def remote(self, *request):
+        return subprocess.run(
+            [sys.executable, "-m", "agentic_music.remote", "--socket", self.socket.with_name(".player.sock"), *request],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
 
     def read_until(self, terminal, expected, timeout=10):
         output = b""

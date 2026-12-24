@@ -70,13 +70,14 @@ To see where you are in a song, play it from your own terminal:
     python3 -m agentic_music.play solos/belief.tidal
 
 Space pauses and plays, the left and right arrows go back and forward 5 seconds, and q
-quits. It shows the time, so you can say "the note at 0:38 is off". A song with a line like
+quits. A song with a line like
 this also gets a progress bar and the name of each section, where the numbers are bars:
 
     -- bars: 0 intro, 8 verse, 24 chorus, 40 end
 
-If Claude changes the song's file, you hear the change the next time you press play or an
-arrow.
+Claude can control the same player. Say "pause", "go back a bit" or "play the chorus", or
+pause it yourself and say "that note is off". Claude can see where you stopped, change the
+song's file, and play it to you again from there.
 
 ## What you can try
 

@@ -9,8 +9,8 @@ No need to run the installer again or restart the engine.
 ### Added
 
 - A player for whole songs, with the time, pause and rewind:
-  `python3 -m agentic_music.play solos/belief.tidal`. You can now tell Claude exactly when
-  you heard something
+  `python3 -m agentic_music.play solos/belief.tidal`. Claude can control it too, so
+  you can say "pause" or "go back a bit", or stop on a wrong note and say "that one"
 
 ## 2026-12-23: Grand piano, and a startup fix
 

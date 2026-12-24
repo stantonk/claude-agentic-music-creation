@@ -1,6 +1,7 @@
 """Plays a song, showing where you are in it. The engine must be running.
 
-Space pauses and plays, the left and right arrows go back and forward 5 seconds, q quits."""
+Space pauses and plays, the left and right arrows go back and forward 5 seconds, q quits.
+Claude can control it too, with remote.py."""
 
 import argparse
 import contextlib
@@ -16,11 +17,13 @@ import time
 import tty
 
 from agentic_music.engine import SOCKET
+from agentic_music.engine import listen
 from agentic_music.engine import stop
 from agentic_music.send import send
 
 DELAY = 0.1  # seconds between Tidal accepting a song and the first sound
 STEP = 5  # seconds the arrow keys move
+PLAYER_SOCKET = SOCKET.with_name(".player.sock")
 
 TEMPO = re.compile(r"^\s*setcps\s+\(?([\d./* ]+)", re.MULTILINE)
 SECTIONS = re.compile(r"-- bars:((?:.*,\n\s*--)*.*)")  # goes on while lines end in a comma
@@ -65,7 +68,7 @@ def read_song(code):
 
 class Player:
     def __init__(self, path, send, clock=time.monotonic):
-        self._path = path
+        self.path = path
         self._send = send
         self._clock = clock
         self._position = 0  # where it was at _started, or where it is paused
@@ -81,11 +84,15 @@ class Player:
             return self._position
         return self._inside(self._position + max(0, self._clock() - self._started))
 
-    def play(self):
-        self.song = read_song(self._path.read_text())  # it may have been changed since
-        if self._position == self.song.length:
-            self._position = 0
-        self._send(self.song.code_from(self._position))
+    def play(self, start=None):
+        song = read_song(self.path.read_text())  # it may have been changed since
+        start = self.position() if start is None else max(0, start)
+        if song.length and start >= song.length:
+            start = 0
+        self._send(song.code_from(start))
+        # Only now, as the old song plays on if this one has a mistake.
+        self.song = song
+        self._position = start
         self._started = self._clock() + DELAY
 
     def pause(self):
@@ -94,9 +101,11 @@ class Player:
         self._send("hush")
 
     def move(self, seconds):
-        self._position = self._inside(self.position() + seconds)
+        position = self._inside(self.position() + seconds)
         if self.playing:
-            self.play()
+            self.play(position)
+        else:
+            self._position = position
 
     def stop_at_end(self):
         if self.playing and self.position() == self.song.length:
@@ -149,22 +158,59 @@ def send_to_engine(code, path):
         print(f"\r\x1b[KWARNING: {message}")
 
 
-def run(player):
+def obey(player, request):
+    """Does what remote.py asks, and answers in the same form as the engine."""
+    command = re.fullmatch(r"(where|pause|play)(?: (?:(\d+):)?(\d+(?:\.\d+)?))?", request)
+    if not command or (command[3] and command[1] != "play"):
+        return "error\nUse where, pause, play, or play with a time such as 0:33."
+    try:
+        if command[1] == "pause" and player.playing:
+            player.pause()
+        elif command[3]:
+            player.play(int(command[2] or 0) * 60 + float(command[3]))
+        elif command[1] == "play" and not player.playing:
+            player.play()
+    except SongError as error:
+        return f"error\n{error}"
+    cycle = round(player.position() * player.song.cps, 2)
+    return f"ok\n{player.path}, cycle {cycle}\n{status(player, 80)}"
+
+
+def answer_remote(player, server):
+    client, _ = server.accept()
+    with client, contextlib.suppress(OSError):
+        client.settimeout(5)
+        with client.makefile("r", encoding="utf-8") as request:
+            command = request.read()
+        client.sendall(obey(player, command).encode())
+
+
+def press(player, pressed):
+    if pressed.count("space") % 2:
+        player.pause() if player.playing else player.play()
+    steps = pressed.count("right") - pressed.count("left")
+    if steps:
+        player.move(steps * STEP)
+
+
+def run(player, server):
     player.play()
     while True:
         player.stop_at_end()
         print(f"\r\x1b[K{status(player, shutil.get_terminal_size().columns)}", end="", flush=True)
-        if not select.select([sys.stdin], [], [], 0.1)[0]:
+        ready = select.select([sys.stdin, server], [], [], 0.1)[0]
+        if server in ready:
+            answer_remote(player, server)
+        if sys.stdin not in ready:
             continue
         typed = os.read(sys.stdin.fileno(), 64)
         pressed = keys(typed)
         if not typed or "q" in pressed:
             return
-        if pressed.count("space") % 2:
-            player.pause() if player.playing else player.play()
-        steps = pressed.count("right") - pressed.count("left")
-        if steps:
-            player.move(steps * STEP)
+        try:
+            press(player, pressed)
+        except SongError as error:
+            print(f"\r\x1b[K{error}")
 
 
 def main():
@@ -184,9 +230,9 @@ def main():
     try:
         player = Player(args.song, lambda code: send_to_engine(code, args.socket))
         print("space: pause or play   ← →: back or forward 5 seconds   q: quit")
-        with single_keys():
+        with listen(args.socket.with_name(PLAYER_SOCKET.name)) as server, single_keys():
             try:
-                run(player)
+                run(player, server)
             except KeyboardInterrupt:
                 pass
             finally:

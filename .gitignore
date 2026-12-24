@@ -1,5 +1,6 @@
 .env
 .tidal-env
 .engine.sock
+.player.sock
 .superdirt.log
 __pycache__/
