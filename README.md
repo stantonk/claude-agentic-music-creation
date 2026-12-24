@@ -77,7 +77,7 @@ this also gets a progress bar and the name of each section, where the numbers ar
 
 Claude can control the same player. Say "pause", "go back a bit" or "play the chorus", or
 pause it yourself and say "that note is off". Claude can see where you stopped, change the
-song's file, and play it to you again from there.
+song's file, and play it to you again from there. It can also switch to another song.
 
 ## What you can try
 

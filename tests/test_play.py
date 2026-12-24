@@ -184,6 +184,28 @@ class PlayerTest(unittest.TestCase):
                 self.assertIn("▶", obey(self.player, f"play {spot}"))
                 self.assertIn(f"setCycle {cycle}\n", self.sent[-1])
 
+    def test_claude_can_switch_songs(self):
+        other = self.path.with_name("late night thump.tidal")
+        other.write_text(NO_SECTIONS)
+        self.play_until(38)
+        self.assertRegex(obey(self.player, f"play {other}"), r"^ok\n.*late night thump.tidal, cycle 0.0\n▶ 0:00$")
+        self.assertIn("rolandtr909bd", self.sent[-1])
+        self.assertIn("setCycle 0.0\n", self.sent[-1])
+        self.assertIn("▶ 0:33 / 3:47", obey(self.player, f"play {self.path} 0:33"))
+        self.assertIn("rustykick", self.sent[-1])
+        self.assertIn("▶ 0:00 / 3:47", obey(self.player, f"play {self.path}"))
+
+    def test_a_song_that_cannot_be_opened_leaves_the_old_one_playing(self):
+        broken = self.path.with_name("broken.tidal")
+        broken.write_text(FUNK.replace("resetCycles", ""))
+        self.play_until(38)
+        for path, expected in {broken: "resetCycles", self.path.with_name("missing.tidal"): "There is no .*missing.tidal"}.items():
+            with self.subTest(path=path.name):
+                self.assertRegex(obey(self.player, f"play {path}"), f"^error\n.*{expected}")
+                self.assertRegex(obey(self.player, "where"), r"miles-of-faith.tidal, cycle 15.2\n▶ 0:3")
+        self.player.move(-5)
+        self.assertIn("rustykick", self.sent[-1])
+
     def test_claude_hears_about_mistakes(self):
         self.play_until(38)
         for request in ("play chorus", "stop", "play 1:2:3", ""):
@@ -234,6 +256,15 @@ class TerminalTest(unittest.TestCase):
         os.write(terminal, b" ")
         self.read_until(terminal, "⏸ 0:3")
         self.assertIn("⏸ 0:3", self.remote("where").stdout)
+
+    def test_claude_can_switch_songs_from_another_folder(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:00")
+        self.song.with_name("belief.tidal").write_text(FUNK.replace("tune", "solo"))
+        answer = self.remote("play", os.path.relpath(self.song.with_name("belief.tidal"), REPO), "0:15")
+        self.assertIn("belief.tidal, cycle 6.0", answer.stdout)
+        self.read_until(terminal, "solo")
 
     def test_remote_without_a_player(self):
         result = self.remote("where")

@@ -2,7 +2,7 @@
 
 What changed for people who use this, newest first.
 
-## Unreleased
+## 2026-12-24: A player you and Claude share
 
 No need to run the installer again or restart the engine.
 
@@ -10,7 +10,8 @@ No need to run the installer again or restart the engine.
 
 - A player for whole songs, with the time, pause and rewind:
   `python3 -m agentic_music.play solos/belief.tidal`. Claude can control it too, so
-  you can say "pause" or "go back a bit", or stop on a wrong note and say "that one"
+  you can say "pause" or "go back a bit", or stop on a wrong note and say "that one".
+  Ask for another song and it opens in the same player
 
 ## 2026-12-23: Grand piano, and a startup fix
 

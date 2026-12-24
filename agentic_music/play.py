@@ -84,13 +84,16 @@ class Player:
             return self._position
         return self._inside(self._position + max(0, self._clock() - self._started))
 
-    def play(self, start=None):
-        song = read_song(self.path.read_text())  # it may have been changed since
-        start = self.position() if start is None else max(0, start)
+    def play(self, start=None, path=None):
+        if start is None:
+            start = 0 if path else self.position()
+        path = path or self.path
+        song = read_song(path.read_text())  # it may have been changed since
         if song.length and start >= song.length:
             start = 0
         self._send(song.code_from(start))
         # Only now, as the old song plays on if this one has a mistake.
+        self.path = path
         self.song = song
         self._position = start
         self._started = self._clock() + DELAY
@@ -160,18 +163,20 @@ def send_to_engine(code, path):
 
 def obey(player, request):
     """Does what remote.py asks, and answers in the same form as the engine."""
-    command = re.fullmatch(r"(where|pause|play)(?: (?:(\d+):)?(\d+(?:\.\d+)?))?", request)
-    if not command or (command[3] and command[1] != "play"):
-        return "error\nUse where, pause, play, or play with a time such as 0:33."
+    command = re.fullmatch(r"where|pause|play(?: (.+\.tidal))?(?: (?:(\d+):)?(\d+(?:\.\d+)?))?", request)
+    if not command:
+        return "error\nUse where, pause, play, or play with a song, a time such as 0:33, or both."
+    path = pathlib.Path(command[1]) if command[1] else None
+    start = int(command[2] or 0) * 60 + float(command[3]) if command[3] else None
     try:
-        if command[1] == "pause" and player.playing:
+        if request == "pause" and player.playing:
             player.pause()
-        elif command[3]:
-            player.play(int(command[2] or 0) * 60 + float(command[3]))
-        elif command[1] == "play" and not player.playing:
-            player.play()
+        elif path or start is not None or (request == "play" and not player.playing):
+            player.play(start, path)
     except SongError as error:
         return f"error\n{error}"
+    except FileNotFoundError:
+        return f"error\nThere is no {path or player.path}"
     cycle = round(player.position() * player.song.cps, 2)
     return f"ok\n{player.path}, cycle {cycle}\n{status(player, 80)}"
 
