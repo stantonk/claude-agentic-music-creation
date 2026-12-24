@@ -2,6 +2,15 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+Close the player and open it again to get this. No need to restart the engine.
+
+### Added
+
+- The player pauses while you are dictating, or while any app is using your microphone,
+  then plays on from the same spot
+
 ## 2026-12-24: A player you and Claude share
 
 No need to run the installer again or restart the engine.

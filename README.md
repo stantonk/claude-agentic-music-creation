@@ -70,8 +70,9 @@ To see where you are in a song, play it from your own terminal:
     python3 -m agentic_music.play solos/belief.tidal
 
 Space pauses and plays, the left and right arrows go back and forward 5 seconds, and q
-quits. A song with a line like
-this also gets a progress bar and the name of each section, where the numbers are bars:
+quits. It also pauses while an app is using your microphone, such as for dictation, then
+plays on. A song with a line like this also gets a progress bar and the name of each
+section, where the numbers are bars:
 
     -- bars: 0 intro, 8 verse, 24 chorus, 40 end
 

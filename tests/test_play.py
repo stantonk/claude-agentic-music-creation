@@ -139,6 +139,53 @@ class PlayerTest(unittest.TestCase):
         self.player.move(-5)
         self.assertIn("rustysnare", self.sent[-1])
 
+    def test_pauses_while_someone_is_talking(self):
+        self.play_until(38)
+        self.player.microphone(True)
+        self.assertEqual("hush", self.sent[-1])
+        self.assertFalse(self.player.playing)
+        self.now += 6
+        self.player.microphone(False)
+        self.assertIn("setCycle 15.2\n", self.sent[-1])
+        self.assertTrue(self.player.playing)
+
+    def test_can_play_on_while_the_microphone_stays_on(self):
+        self.play_until(38)
+        self.player.microphone(True)
+        self.player.play()
+        self.player.microphone(True)
+        self.assertTrue(self.player.playing)
+
+    def test_talking_while_paused_sends_nothing(self):
+        self.play_until(38)
+        self.player.pause()
+        self.player.microphone(True)
+        self.player.microphone(False)
+        self.assertEqual(2, len(self.sent))
+
+    def test_stays_paused_if_claude_pauses_it_while_someone_is_talking(self):
+        self.play_until(38)
+        self.player.microphone(True)
+        obey(self.player, "pause")
+        self.player.microphone(False)
+        self.assertFalse(self.player.playing)
+
+    def test_does_not_restart_music_that_was_played_on_while_talking(self):
+        self.play_until(38)
+        self.player.microphone(True)
+        self.player.play()
+        self.player.microphone(False)
+        self.assertEqual(3, len(self.sent))
+
+    def test_tries_to_play_on_only_once(self):
+        self.play_until(38)
+        self.player.microphone(True)
+        self.path.write_text(FUNK.replace("resetCycles", ""))
+        with self.assertRaises(SongError):
+            self.player.microphone(False)
+        self.player.microphone(False)
+        self.assertFalse(self.player.playing)
+
     def test_shows_time_and_section(self):
         self.play_until(38.5)
         line = status(self.player, 80)

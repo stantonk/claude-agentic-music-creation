@@ -1,6 +1,7 @@
 """Plays a song, showing where you are in it. The engine must be running.
 
 Space pauses and plays, the left and right arrows go back and forward 5 seconds, q quits.
+It pauses while an app is using the microphone, such as for dictation.
 Claude can control it too, with remote.py."""
 
 import argparse
@@ -16,6 +17,7 @@ import termios
 import time
 import tty
 
+from agentic_music import microphone
 from agentic_music.engine import SOCKET
 from agentic_music.engine import listen
 from agentic_music.engine import stop
@@ -73,6 +75,8 @@ class Player:
         self._clock = clock
         self._position = 0  # where it was at _started, or where it is paused
         self._started = None
+        self._microphone = False
+        self._interrupted = False  # paused by the microphone, so it plays on after
         self.song = read_song(path.read_text())
 
     @property
@@ -92,6 +96,7 @@ class Player:
         if song.length and start >= song.length:
             start = 0
         self._send(song.code_from(start))
+        self._interrupted = False
         # Only now, as the old song plays on if this one has a mistake.
         self.path = path
         self.song = song
@@ -101,6 +106,7 @@ class Player:
     def pause(self):
         self._position = self.position()
         self._started = None
+        self._interrupted = False
         self._send("hush")
 
     def move(self, seconds):
@@ -109,6 +115,16 @@ class Player:
             self.play(position)
         else:
             self._position = position
+
+    def microphone(self, in_use):
+        started = in_use and not self._microphone
+        self._microphone = in_use
+        if started and self.playing:
+            self.pause()
+            self._interrupted = True
+        elif self._interrupted and not in_use:
+            self._interrupted = False
+            self.play()
 
     def stop_at_end(self):
         if self.playing and self.position() == self.song.length:
@@ -174,7 +190,7 @@ def obey(player, request):
     path = pathlib.Path(command[1]) if command[1] else None
     start = int(command[2] or 0) * 60 + float(command[3]) if command[3] else None
     try:
-        if request == "pause" and player.playing:
+        if request == "pause":
             player.pause()
         elif path or start is not None or (request == "play" and not player.playing):
             player.play(start, path)
@@ -207,6 +223,10 @@ def run(player, server):
     player.play()
     while True:
         player.stop_at_end()
+        try:
+            player.microphone(microphone.in_use())
+        except SongError as error:
+            print(f"\r\x1b[K{error}")
         print(f"\r\x1b[K{status(player, shutil.get_terminal_size().columns)}", end="", flush=True)
         ready = select.select([sys.stdin, server], [], [], 0.1)[0]
         if server in ready:
