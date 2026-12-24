@@ -46,6 +46,11 @@ and a short title when it is pushed to the public repo.
   starts with a new pick.
 - Changes to the `.scd` files need the engine restarted. Ask the person to do it.
 
+## Structuring a song
+
+[docs/song-structure.md](docs/song-structure.md) has song lengths, shapes and where to leave
+room to breathe. They are things to consider, not rules.
+
 ## Things that will bite you
 
 - `gain` is a fourth power: 0.87 is about 5 dB down, and 1.15 is about 5 dB up.
