@@ -131,12 +131,13 @@ pattern keeps playing.
 Some of the real instruments have names ready to use: the guitars `greenguitar` and
 `blackguitar` (add `mute` for short, muted notes), the bass `growlybass`, and the rock drums,
 such as `rustykick`, `rustysnare` and `rustyhat`. The full list is in
-[`agentic_music/instruments.scd`](agentic_music/instruments.scd).
+[`agentic_music/instruments.scd`](agentic_music/instruments.scd). `deadstrings` is a strum
+across muted strings, the percussive "chk" that guitarists play between chords.
 
 A guitar or bass note can bend, slide, hammer on and shake like a string, instead of being
 picked again for each new note:
 
-    note "0" # sound "greenguitar" # pS "bend" "0 0 0.1 2" # pF "vibrato" 0.5
+    note "0" # sound "greenguitar" # pS "bend" (pure "0 0 0.1 2") # pF "vibrato" 0.5
 
 - `bend` is pairs of numbers: a time in seconds, and how many half steps away to be by then
 - `vibrato` is how far a finger pushes the string, in half steps. It only goes up, because

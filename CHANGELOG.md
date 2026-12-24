@@ -2,6 +2,20 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+Restart the engine to get this.
+
+### Added
+
+- `deadstrings`: a strum across muted strings, for the percussive "chk" between chords. Send
+  it through the same pedals and amp as the guitar, which make it fat
+
+### Fixed
+
+- The `bend` example in the README, which made no sound. The list of times needs `pure` in
+  front of it: `pS "bend" (pure "0 0 0.1 2")`
+
 ## 2026-12-23: Real guitars, pedals and amps
 
 Run `scripts/install.sh` again to get the new instruments, then restart the engine. They need

@@ -14,6 +14,7 @@ from agentic_music.tidal import REPO
 KICK = "karoryfer.big-rusty-drums/Samples/kick_24/kick"
 BASS = "karoryfer.growlybass/sustain"
 GUITAR = "karoryfer.black-and-green-guitars/Samples/green/ord"
+MUTED = "karoryfer.shinyguitar/Samples/electric"
 
 
 class InstrumentsTest(unittest.TestCase):
@@ -34,6 +35,8 @@ class InstrumentsTest(unittest.TestCase):
             write_recording(pathlib.Path(folder, GUITAR, "twang_a4_f_rr1.wav"), 8000)
             write_recording(pathlib.Path(folder, GUITAR, "twang_a4_f_rr2.wav"), 2000)
             write_recording(pathlib.Path(folder, GUITAR, "twang_a4_f_rr3.wav"), 2000, pick=12000)
+            for name in ("strings1_rr1", "strings1_rr2", "strings2_rr1", "string1_rr1"):
+                write_silence(pathlib.Path(folder, MUTED, f"mute_{name}_2.wav"))
             for loudness in ("ff", "f"):
                 write_silence(pathlib.Path(folder, BASS, f"e2_{loudness}_rr1.wav"))
             write_tone(pathlib.Path(folder, "tone.wav"), 440)
@@ -113,6 +116,12 @@ class InstrumentsTest(unittest.TestCase):
         name, note = self.picked["bass_low_e"]
         self.assertEqual("e2", name)
         self.assertAlmostEqual(-0.3, note, places=3)
+
+    def test_dead_strings_are_strummed_not_picked_one_at_a_time(self):
+        self.assertEqual(
+            {"mute_strings1_rr1_2.wav", "mute_strings1_rr2_2.wav"}, set(self.picked["dead"])
+        )
+        self.assertEqual({"mute_strings2_rr1_2.wav"}, set(self.picked["other_dead"]))
 
     def test_leaves_other_sounds_alone(self):
         self.assertEqual(3, self.picked["other"])
@@ -249,11 +258,13 @@ def pick_recordings(folder):
     play.(\\nosuchsound, \\none, 0);
     load.(empty, "/nowhere");
     ("RESULT {\\"hardest\\": %%, \\"softer\\": %%, \\"softest\\": %%, \\"room\\": %%, "
+        ++ "\\"dead\\": %%, \\"other_dead\\": %%, "
         ++ "\\"low_e\\": %%, \\"d_flat\\": %%, \\"g\\": %%, "
         ++ "\\"bass_low_e\\": %%, \\"bass_recordings\\": %%, "
         ++ "\\"gains\\": %%, \\"other\\": %%, \\"unknown\\": %%, \\"loaded_from_nowhere\\": %%, \\"plain_player\\": %%, \\"called_twice\\": %%, \\"string_message\\": [%%, %%, %%]}\\n").postf(
         hits.(\\rustykick, \\none), hits.(\\rustykick, 1), hits.(\\rustykick, 99),
         hits.(\\rustykickroom, \\none),
+        hits.(\\deadstrings, \\none), hits.(\\deadstrings, 1),
         note.(-20), note.(-11), note.(-17),
         note.(-32, \\growlybass), library.buffers[\\growlybass].size, gains, other,
         unknown.collect { |name| name.asString.quote }, empty.buffers.size,

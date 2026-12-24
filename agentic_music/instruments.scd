@@ -1,8 +1,9 @@
 // Loads the real instruments that scripts/install.sh downloads.
 // Each name holds many recordings, with several takes of each.
 // Drums: `n` picks how hard the hit is. 0 is the hardest, and higher is softer.
+// `deadstrings`: a strum with the strings muted, all knock and no note. `n` 0 and 1 are two strums.
 // Guitars and bass: `note` picks the recording nearest that note. One pluck can bend and slide:
-// `# pS "bend" "0 0 0.5 0 0.6 2"` lists times in seconds and how many half steps away to be.
+// `# pS "bend" (pure "0 0 0.5 0 0.6 2")` lists times in seconds and how many half steps away to be.
 // `# pF "vibrato" 0.5` pushes the string up to that many half steps sharp and lets it back,
 // over and over, once the note has settled.
 { |library, folder|
@@ -174,6 +175,9 @@
 	guitars.pairsDo { |name, path| load.(name, path, tuned.(name)) };
 	sharp.keys.do { |name| if(takes[name].notNil) { evenOut.(name) } };
 	load.(\growlybass, "karoryfer.growlybass/sustain/*_f_*", bassNote);
+	load.(\deadstrings, "karoryfer.shinyguitar/Samples/electric/mute_strings[12]_*", { |file|
+		file.basename.findRegexp("strings([0-9])")[1][1].asInteger
+	});
 
 	// SuperDirt calls this for every sound: once before it looks up the recording, and again,
 	// with the recording in ~buffer, when it is about to play it.
