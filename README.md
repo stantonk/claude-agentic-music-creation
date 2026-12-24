@@ -159,7 +159,9 @@ picked again for each new note:
 - `vibrato` is how far a finger pushes the string, in half steps. It only goes up, because
   pushing a string can only tighten it
 
-Then plug it in. Each knob goes from 0 (off) to 1, and works on the whole channel:
+Then plug it in. Each knob goes from 0 (off) to 1 unless it says otherwise, and works on
+the whole channel. Use any of them together. They are always in this order, except that
+`squash` comes first:
 
 | Knob | What it is |
 |---|---|
@@ -169,6 +171,8 @@ Then plug it in. Each knob goes from 0 (off) to 1, and works on the whole channe
 | `pF "guitaramp"` | A cranked Marshall and its speakers, shaped by ear |
 | `pF "imperial"` | A Tone King Imperial that only just breaks up, matched to a recording |
 | `pF "ampvolume"` | How loud either amp is |
+| `pF "lowcut"` | Takes out the lows after the amp, to leave room for the bass. In Hz: try 100 |
+| `pF "place"` | Where the amp stands, from -1 (left) to 1 (right). Use it instead of `pan` with an amp |
 | `pF "squash"` | Compression for a drum kit |
 
 [`solos/`](solos) has two short demos of all this. With the engine running:

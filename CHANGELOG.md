@@ -2,6 +2,15 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-24: Room for the bass
+
+Restart the engine to get this. No need to run the installer again.
+
+### Added
+
+- Two more boxes for the guitar chain, after the amp: `lowcut` leaves room for the bass, and
+  `place` stands the amp to the left or right. Songs that don't use them sound the same
+
 ## 2026-12-24: A guide to guitar solos
 
 No need to run the installer again or restart the engine.

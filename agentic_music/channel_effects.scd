@@ -47,7 +47,7 @@
 			var knob = NamedControl.kr(name.asSymbol, 0);
 			var sound = circuit.(clean, knob);
 			DirtPause.ar(clean, graceTime: 4);
-			ReplaceOut.ar(dryBus, XFade2.ar(clean, sound, (knob > 0).lag(0.02) * 2 - 1));
+			ReplaceOut.ar(dryBus, XFade2.ar(clean, sound, (knob.abs > 0).lag(0.02) * 2 - 1));
 			EnvGen.kr(Env.asr, gate, doneAction: 2);
 		}, [\ir, \ir])
 	};
@@ -131,6 +131,17 @@
 			sound = BPeakEQ.ar(HPF.ar(sound, 75), 800, 1, 3);
 			sound = BLowShelf.ar(BHiShelf.ar(sound, 2000, 1, 12), 190, 1, 8);
 			LPF.ar(LPF.ar(sound, 5500), 7500) * 0.35 * \ampvolume.kr(0.5)
+		}),
+
+		// The mixing desk, after the amp. `lowcut` is in Hz, and leaves room for the bass.
+		box.("lowcut", { |sound, lowcut|
+			var cutoff = lowcut.max(20);
+			HPF.ar(HPF.ar(sound, cutoff), cutoff)
+		}),
+
+		// From -1 (left) to 1 (right). `pan` comes before the amp, which evens the sides out.
+		box.("place", { |sound, place|
+			Balance2.ar(sound[0], sound[1], place, 2.sqrt)
 		}),
 
 		// Squashes a drum kit: the hits get punchier and the room gets louder. `pF "squash"`, to 1.

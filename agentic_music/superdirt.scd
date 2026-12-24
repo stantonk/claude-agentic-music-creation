@@ -31,7 +31,8 @@ s.waitForBoot {
 		orbit.set(
 			\diversion, ~pickTake, \squash, 0,
 			\neckpickup, 0, \screamer, 0, \klon, 0,
-			\guitaramp, 0, \imperial, 0, \ampvolume, 0.5
+			\guitaramp, 0, \imperial, 0, \ampvolume, 0.5,
+			\lowcut, 0, \place, 0
 		);
 		orbit.globalEffects = [
 			GlobalDirtEffect(\dirt_squash, [\squash]),
@@ -39,7 +40,9 @@ s.waitForBoot {
 			GlobalDirtEffect(\dirt_screamer, [\screamer]),
 			GlobalDirtEffect(\dirt_klon, [\klon]),
 			GlobalDirtEffect(\dirt_guitaramp, [\guitaramp, \ampvolume]),
-			GlobalDirtEffect(\dirt_imperial, [\imperial, \ampvolume])
+			GlobalDirtEffect(\dirt_imperial, [\imperial, \ampvolume]),
+			GlobalDirtEffect(\dirt_lowcut, [\lowcut]),
+			GlobalDirtEffect(\dirt_place, [\place])
 		] ++ orbit.globalEffects;
 		orbit.initNodeTree;
 	};

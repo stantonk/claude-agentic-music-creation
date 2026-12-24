@@ -19,7 +19,8 @@ class ChannelEffectsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rendered = render({
-            "off": ({"squash": 0, "neckpickup": 0, "screamer": 0, "klon": 0, "guitaramp": 0, "imperial": 0}, 0.1),
+            "off": ({"squash": 0, "neckpickup": 0, "screamer": 0, "klon": 0, "guitaramp": 0, "imperial": 0,
+                     "lowcut": 0, "place": 0}, 0.1),
             "neckpickup": ({"neckpickup": 1}, 0.1),
             "loud": ({"guitaramp": 0.6}, 0.1),
             "quiet": ({"guitaramp": 0.6}, 0.01),
@@ -31,6 +32,9 @@ class ChannelEffectsTest(unittest.TestCase):
             "hard_screamer": ({"screamer": 0.5}, 0.1),
             "imperial": ({"imperial": 0.5}, 0.1),
             "quiet_imperial": ({"imperial": 0.5}, 0.01),
+            "lowcut": ({"guitaramp": 0.6, "lowcut": 200}, 0.1),
+            "left": ({"guitaramp": 0.6, "place": -0.5}, 0.1),
+            "right": ({"guitaramp": 0.6, "place": 0.5}, 0.1),
         })
 
     def test_the_effects_change_nothing_at_0(self):
@@ -71,6 +75,17 @@ class ChannelEffectsTest(unittest.TestCase):
             self.assertGreater(
                 loudness(self.rendered[pedal]), 1.05 * loudness(self.rendered["quiet"])
             )
+
+    def test_the_low_cut_thins_the_amp_only_at_the_bottom(self):
+        amp, cut = self.rendered["loud"], self.rendered["lowcut"]
+        self.assertLess(strength(cut, 150), 0.3 * strength(amp, 150))
+        self.assertGreater(strength(cut, 450), 0.9 * strength(amp, 450))
+
+    def test_the_amp_can_be_placed_to_one_side_without_getting_louder(self):
+        # These are all the left speaker. The right one mirrors it.
+        centre, left, right = (loudness(self.rendered[name]) for name in ("loud", "left", "right"))
+        self.assertGreater(left, 2 * right)
+        self.assertAlmostEqual(1, (left ** 2 + right ** 2) / (2 * centre ** 2), delta=0.02)
 
 
 def render(cases):
