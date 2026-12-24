@@ -2,6 +2,13 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-23: Better Wind Cries Mary demo
+
+### Changed
+
+- "The Wind Cries Mary" demo has the right rhythm in its opening chords, and the muted "chk"
+  between them. It needs the `deadstrings` sound from the update below
+
 ## 2026-12-23: Muted strings
 
 Restart the engine to get this.
