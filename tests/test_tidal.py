@@ -64,6 +64,13 @@ class TidalSessionTest(unittest.TestCase):
                 with self.assertRaisesRegex(TidalError, "GHCi commands"):
                     self.tidal.send(code)
 
+    def test_answers_while_tidal_prints_something_else(self):
+        # At startup, "Connected to SuperDirt." can arrive in the middle of an answer.
+        chatter = 'Prelude.mapM_ Prelude.putStrLn (Prelude.replicate 20000 "Connected to SuperDirt.")'
+        self.tidal.send(f"Control.Concurrent.forkIO ({chatter})")
+        for _ in range(20):
+            self.tidal.send('d1 $ sound "bd"', timeout=2)
+
     def test_recovers_from_a_pattern_that_never_finishes(self):
         with self.assertRaisesRegex(TidalError, "took too long"):
             self.tidal.send("print (length [1 :: Integer ..])", timeout=1)

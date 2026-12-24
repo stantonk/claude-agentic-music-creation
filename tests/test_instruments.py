@@ -14,6 +14,7 @@ from agentic_music.tidal import REPO
 KICK = "karoryfer.big-rusty-drums/Samples/kick_24/kick"
 BASS = "karoryfer.growlybass/sustain"
 GUITAR = "karoryfer.black-and-green-guitars/Samples/green/ord"
+PIANO = "SplendidGrandPiano/Samples"
 MUTED = "karoryfer.shinyguitar/Samples/electric"
 
 
@@ -37,6 +38,8 @@ class InstrumentsTest(unittest.TestCase):
             write_recording(pathlib.Path(folder, GUITAR, "twang_a4_f_rr3.wav"), 2000, pick=12000)
             for name in ("strings1_rr1", "strings1_rr2", "strings2_rr1", "string1_rr1"):
                 write_silence(pathlib.Path(folder, MUTED, f"mute_{name}_2.wav"))
+            for name in ("FF A1", "Mf A#1", "Mf D3", "Mp D3", "PP D3", "PP B-1"):
+                write_silence(pathlib.Path(folder, PIANO, f"{name}.wav"))
             for loudness in ("ff", "f"):
                 write_silence(pathlib.Path(folder, BASS, f"e2_{loudness}_rr1.wav"))
             write_tone(pathlib.Path(folder, "tone.wav"), 440)
@@ -122,6 +125,15 @@ class InstrumentsTest(unittest.TestCase):
             {"mute_strings1_rr1_2.wav", "mute_strings1_rr2_2.wav"}, set(self.picked["dead"])
         )
         self.assertEqual({"mute_strings2_rr1_2.wav"}, set(self.picked["other_dead"]))
+
+    def test_the_piano_has_a_name_for_each_touch(self):
+        self.assertEqual(
+            [["FF A1.wav", 17], ["Mf D3.wav", 0], ["Mp D3.wav", 0], ["PP D3.wav", 0]],
+            self.picked["piano"],
+        )
+
+    def test_the_piano_counts_its_octaves_from_middle_c_as_c3(self):
+        self.assertEqual([["Mf A#1.wav", 0], ["PP B-1.wav", -2]], self.picked["low_piano"])
 
     def test_leaves_other_sounds_alone(self):
         self.assertEqual(3, self.picked["other"])
@@ -215,6 +227,12 @@ def pick_recordings(folder):
             [library.buffers[~s][~n].path.basename.findRegexp("[a-g]b?[0-9]")[0][1].quote, ~note]
         }
     };
+    var piano = { |name, number|
+        (s: name, n: \\none, note: number, cycle: 0).use {
+            pickTake.value;
+            [library.buffers[~s][~n].path.basename.quote, ~note]
+        }
+    };
     var gains = (0..5).collect { |i|
         (s: \\greenguitar, n: \\none, note: -3, gain: 1, cycle: i / 8).use {
             pickTake.value;
@@ -259,12 +277,15 @@ def pick_recordings(folder):
     load.(empty, "/nowhere");
     ("RESULT {\\"hardest\\": %%, \\"softer\\": %%, \\"softest\\": %%, \\"room\\": %%, "
         ++ "\\"dead\\": %%, \\"other_dead\\": %%, "
+        ++ "\\"piano\\": %%, \\"low_piano\\": %%, "
         ++ "\\"low_e\\": %%, \\"d_flat\\": %%, \\"g\\": %%, "
         ++ "\\"bass_low_e\\": %%, \\"bass_recordings\\": %%, "
         ++ "\\"gains\\": %%, \\"other\\": %%, \\"unknown\\": %%, \\"loaded_from_nowhere\\": %%, \\"plain_player\\": %%, \\"called_twice\\": %%, \\"string_message\\": [%%, %%, %%]}\\n").postf(
         hits.(\\rustykick, \\none), hits.(\\rustykick, 1), hits.(\\rustykick, 99),
         hits.(\\rustykickroom, \\none),
         hits.(\\deadstrings, \\none), hits.(\\deadstrings, 1),
+        [\\grandpianoloud, \\grandpiano, \\grandpianosoft, \\grandpianosoftest].collect { |name| piano.(name, 2) },
+        [piano.(\\grandpiano, -14), piano.(\\grandpianosoftest, -39)],
         note.(-20), note.(-11), note.(-17),
         note.(-32, \\growlybass), library.buffers[\\growlybass].size, gains, other,
         unknown.collect { |name| name.asString.quote }, empty.buffers.size,

@@ -2,6 +2,19 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+Restart the engine to get this.
+
+### Added
+
+- `grandpiano`, a real grand piano. `grandpianoloud`, `grandpianosoft` and `grandpianosoftest`
+  are the same piano hit harder or softer
+
+### Fixed
+
+- The engine sometimes froze while starting, then said "The pattern took too long (over 60s)."
+
 ## 2026-12-23: Better Wind Cries Mary demo
 
 ### Changed

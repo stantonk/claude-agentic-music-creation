@@ -129,7 +129,8 @@ pattern keeps playing.
 ## Real guitars, pedals and amps
 
 Some of the real instruments have names ready to use: the guitars `greenguitar` and
-`blackguitar` (add `mute` for short, muted notes), the bass `growlybass`, and the rock drums,
+`blackguitar` (add `mute` for short, muted notes), the bass `growlybass`, the piano
+`grandpiano` (add `loud`, `soft` or `softest` for how hard the keys are hit), and the rock drums,
 such as `rustykick`, `rustysnare` and `rustyhat`. The full list is in
 [`agentic_music/instruments.scd`](agentic_music/instruments.scd). `deadstrings` is a strum
 across muted strings, the percussive "chk" that guitarists play between chords.

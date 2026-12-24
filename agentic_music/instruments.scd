@@ -2,7 +2,7 @@
 // Each name holds many recordings, with several takes of each.
 // Drums: `n` picks how hard the hit is. 0 is the hardest, and higher is softer.
 // `deadstrings`: a strum with the strings muted, all knock and no note. `n` 0 and 1 are two strums.
-// Guitars and bass: `note` picks the recording nearest that note. One pluck can bend and slide:
+// Guitars, bass and piano: `note` picks the recording nearest that note. One pluck can bend and slide:
 // `# pS "bend" (pure "0 0 0.5 0 0.6 2")` lists times in seconds and how many half steps away to be.
 // `# pF "vibrato" 0.5` pushes the string up to that many half steps sharp and lets it back,
 // over and over, once the note has settled.
@@ -85,6 +85,19 @@
 		};
 	};
 
+	// The grand piano, hit four ways. A softer touch is a mellower sound, not only a quieter one.
+	var pianos = [
+		\grandpianoloud, "SplendidGrandPiano/Samples/FF *",
+		\grandpiano, "SplendidGrandPiano/Samples/M[Ff] *",
+		\grandpianosoft, "SplendidGrandPiano/Samples/Mp *",
+		\grandpianosoftest, "SplendidGrandPiano/Samples/PP *"
+	];
+	// These call middle C c3.
+	var pianoNote = { |file|
+		var name = file.basename.findRegexp(" ([A-G])(#?)(-?[0-9])").flop[1];
+		"C D EF G A B".find(name[1]) + name[2].size + (name[3].asInteger + 2 * 12)
+	};
+
 	// How loud a recording is, in a stretch given in seconds. 0 if it is shorter than that.
 	var loudness = { |path, from, length|
 		var file = SoundFile.openRead(path);
@@ -94,7 +107,7 @@
 		file.close;
 		if(part.isEmpty) { 0 } { part.squared.mean.sqrt }
 	};
-	// The guitar takes differ by up to 9 dB, so one note would jump out and the next sink.
+	// The guitar takes and the piano notes differ by up to 9 dB, so one note would jump out and the next sink.
 	// This turns each one up or down, judged after its pick, to match the rest. It also leaves
 	// out takes that pop: ones whose pick stands out more than in the smoothest take.
 	var evenOut = { |name|
@@ -129,7 +142,7 @@
 	var pick = {
 		var choices = takes[~s], choice, wanted;
 		if(choices.notNil) {
-			if(guitars.includes(~s) or: { ~s == \growlybass }) {
+			if(guitars.includes(~s) or: { pianos.includes(~s) } or: { ~s == \growlybass }) {
 				wanted = 60 + (~note ? 0);
 				choice = choices.minItem { |each| absdif(each[0], wanted) };
 				~note = wanted - choice[0];
@@ -173,6 +186,7 @@
 	library.fileExtensions = library.fileExtensions ++ ["flac"];
 	drums.pairsDo { |name, path| load.(name, rusty ++ path ++ "/*", hardness.neg) };
 	guitars.pairsDo { |name, path| load.(name, path, tuned.(name)) };
+	pianos.pairsDo { |name, path| load.(name, path, pianoNote); if(takes[name].notNil) { evenOut.(name) } };
 	sharp.keys.do { |name| if(takes[name].notNil) { evenOut.(name) } };
 	load.(\growlybass, "karoryfer.growlybass/sustain/*_f_*", bassNote);
 	load.(\deadstrings, "karoryfer.shinyguitar/Samples/electric/mute_strings[12]_*", { |file|

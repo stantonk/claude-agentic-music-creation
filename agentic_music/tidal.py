@@ -111,4 +111,6 @@ def boot_script(superdirt_port):
         f"tidalInst <- mkTidalWith [(superdirtTarget {{ oPort = {superdirt_port} }}, "
         "[superdirtShape])] (defaultConfig { cCtrlPort = 0 })\n"
     )
-    return boot.replace(default, custom) + '\n:set prompt ""\n'
+    # Prints whole lines, so Tidal's own messages can't land in the middle of _run's marker.
+    whole_lines = "System.IO.hSetBuffering System.IO.stdout System.IO.LineBuffering\n"
+    return whole_lines + boot.replace(default, custom) + '\n:set prompt ""\n'
