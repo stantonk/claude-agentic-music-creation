@@ -2,7 +2,7 @@
 
 What changed for people who use this, newest first.
 
-## Unreleased
+## 2026-12-23: Grand piano, and a startup fix
 
 Restart the engine to get this.
 
