@@ -2,6 +2,16 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+No need to run the installer again or restart the engine.
+
+### Added
+
+- A player for whole songs, with the time, pause and rewind:
+  `python3 -m agentic_music.play solos/belief.tidal`. You can now tell Claude exactly when
+  you heard something
+
 ## 2026-12-23: Grand piano, and a startup fix
 
 Restart the engine to get this.

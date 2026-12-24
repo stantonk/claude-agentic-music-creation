@@ -1,0 +1,267 @@
+import os
+import pathlib
+import pty
+import select
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+from agentic_music.play import DELAY
+from agentic_music.play import Player
+from agentic_music.play import SongError
+from agentic_music.play import keys
+from agentic_music.play import read_song
+from agentic_music.play import status
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+
+FUNK = """do
+  hush
+  setcps (96/60/4)
+  -- bars: 0 fill, 1 groove, 5 tune, 13 chorus,
+  -- 21 first solo, 90 end
+  -- 16 steps to a bar
+  d1 $ sound "rustykick*4"
+  unmuteAll
+  resetCycles
+"""
+
+NO_SECTIONS = """do
+  hush
+  setcps (122/60/16)
+  d1 $ sound "rolandtr909bd*16"
+  resetCycles
+"""
+
+
+class SongTest(unittest.TestCase):
+    def test_reads_sections_that_wrap_over_two_lines(self):
+        song = read_song(FUNK)
+        self.assertEqual(
+            [(0, "fill"), (2.5, "groove"), (12.5, "tune"), (32.5, "chorus"), (52.5, "first solo"), (225, "end")],
+            song.sections,
+        )
+        self.assertEqual(227.5, song.length)
+
+    def test_song_without_sections_has_no_known_length(self):
+        song = read_song(NO_SECTIONS)
+        self.assertEqual([], song.sections)
+        self.assertIsNone(song.length)
+
+    def test_reads_every_way_songs_write_their_tempo(self):
+        for tempo, expected in {
+            "(96/60/4)": 0.4,
+            "(1*0.5)": 0.5,
+            "(1*80/60/4)": 1 / 3,
+            "0.5625": 0.5625,
+        }.items():
+            with self.subTest(tempo=tempo):
+                self.assertAlmostEqual(expected, read_song(FUNK.replace("(96/60/4)", tempo)).cps)
+
+    def test_starts_from_any_time(self):
+        for ending in ("resetCycles", "setCycle 12"):
+            with self.subTest(ending=ending):
+                code = read_song(FUNK.replace("resetCycles", ending)).code_from(38)
+                self.assertEqual(FUNK.replace("resetCycles", "setCycle 15.2"), code)
+
+    def test_starts_songs_that_unmute_last(self):
+        code = read_song(NO_SECTIONS + "  unmuteAll\n").code_from(0)
+        self.assertTrue(code.endswith("  setCycle 0.0\n  unmuteAll\n"))
+
+    def test_explains_what_a_song_is_missing(self):
+        for missing, expected in {"setcps (96/60/4)": "setcps", "resetCycles": "resetCycles"}.items():
+            with self.subTest(missing=missing):
+                with self.assertRaisesRegex(SongError, expected):
+                    read_song(FUNK.replace(missing, ""))
+
+
+class PlayerTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = pathlib.Path(folder.name) / "miles-of-faith.tidal"
+        self.path.write_text(FUNK)
+        self.now = 1000.0
+        self.sent = []
+        self.player = Player(self.path, self.sent.append, lambda: self.now)
+
+    def test_time_follows_the_sound(self):
+        self.player.play()
+        self.assertEqual(0, self.player.position())
+        self.now += DELAY + 38
+        self.assertAlmostEqual(38, self.player.position())
+
+    def test_resumes_where_it_was_paused(self):
+        self.play_until(38)
+        self.player.pause()
+        self.now += 60
+        self.assertAlmostEqual(38, self.player.position())
+        self.player.play()
+        self.assertEqual("hush", self.sent[1])
+        self.assertIn("setCycle 15.2\n", self.sent[2])
+
+    def test_rewinds_while_playing(self):
+        self.play_until(38)
+        self.player.move(-5)
+        self.assertAlmostEqual(33, self.player.position())
+        self.assertIn("setCycle 13.2\n", self.sent[-1])
+
+    def test_moving_while_paused_stays_silent(self):
+        self.play_until(38)
+        self.player.pause()
+        self.player.move(-5)
+        self.assertAlmostEqual(33, self.player.position())
+        self.assertEqual("hush", self.sent[-1])
+
+    def test_stays_inside_the_song(self):
+        self.player.move(-5)
+        self.assertEqual(0, self.player.position())
+        self.player.move(1000)
+        self.assertEqual(227.5, self.player.position())
+
+    def test_stops_at_the_end_and_plays_again_from_the_top(self):
+        self.play_until(228)
+        self.player.stop_at_end()
+        self.assertFalse(self.player.playing)
+        self.assertEqual("hush", self.sent[-1])
+        self.player.play()
+        self.assertIn("setCycle 0.0\n", self.sent[-1])
+
+    def test_picks_up_changes_to_the_song(self):
+        self.play_until(38)
+        self.path.write_text(FUNK.replace("rustykick", "rustysnare"))
+        self.player.move(-5)
+        self.assertIn("rustysnare", self.sent[-1])
+
+    def test_shows_time_and_section(self):
+        self.play_until(38.5)
+        line = status(self.player, 80)
+        self.assertRegex(line, r"^▶ 0:38 / 3:47 \[█+░+\] chorus$")
+        self.assertLess(len(line), 80)
+        self.player.pause()
+        self.assertTrue(status(self.player, 80).startswith("⏸ 0:38"))
+
+    def test_shows_only_the_time_without_sections(self):
+        self.path.write_text(NO_SECTIONS)
+        self.play_until(68.5)
+        self.player.stop_at_end()
+        self.assertEqual("▶ 1:08", status(self.player, 80))
+
+    def test_fits_a_narrow_window(self):
+        self.play_until(60)
+        self.assertLess(len(status(self.player, 20)), 20)
+
+    def play_until(self, seconds):
+        self.player.play()
+        self.now += DELAY + seconds
+
+
+class TerminalTest(unittest.TestCase):
+    """Runs the real command in a terminal, with a stand-in for the engine."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.song = pathlib.Path(folder.name) / "miles-of-faith.tidal"
+        self.song.write_text(FUNK)
+        self.socket = pathlib.Path(folder.name) / "engine.sock"
+        self.received = []
+
+    def test_reads_keys_that_arrive_together(self):
+        self.assertEqual(["left", "left", "space", "right", "q"], keys(b"\x1b[D\x1bOD \x1b[Cxq"))
+
+    def test_plays_pauses_rewinds_and_quits(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "0:01")
+        os.write(terminal, b" ")
+        self.read_until(terminal, "⏸ 0:01")
+        os.write(terminal, b"\x1b[D")
+        self.read_until(terminal, "⏸ 0:00")
+        os.write(terminal, b"q")
+        self.assertEqual(0, process.wait(5))
+        self.assertIn("setCycle 0.0", self.received[0])
+        self.assertEqual(["hush", "hush"], self.received[1:])
+
+    def test_ctrl_c_stops_the_sound(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "0:00")
+        os.write(terminal, b"\x03")
+        self.assertEqual(0, process.wait(5))
+        self.assertEqual("hush", self.received[-1])
+
+    def test_closing_the_window_stops_the_sound(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "0:00")
+        process.send_signal(signal.SIGHUP)
+        self.assertEqual(0, process.wait(5))
+        self.assertEqual("hush", self.received[-1])
+
+    def test_shows_warnings_about_the_sound(self):
+        self.start_engine("ok\nSound has stopped. Restart the engine.")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "Sound has stopped. Restart the engine.")
+
+    def test_shows_an_error_in_the_song(self):
+        self.start_engine("error\n<interactive>:7:3: error: parse error on input")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "parse error on input")
+        self.assertEqual(1, process.wait(5))
+
+    def test_without_an_engine(self):
+        process, terminal = self.start_player()
+        self.read_until(terminal, "The engine isn't running")
+        self.assertEqual(1, process.wait(5))
+
+    def start_engine(self, answer):
+        server = socket.socket(socket.AF_UNIX)
+        self.addCleanup(server.close)
+        server.bind(str(self.socket))
+        server.listen()
+        threading.Thread(target=self.serve, args=(server, answer), daemon=True).start()
+
+    def serve(self, server, answer):
+        while True:
+            try:
+                client, _ = server.accept()
+            except OSError:
+                return
+            with client, client.makefile("r", encoding="utf-8") as request:
+                self.received.append(request.read())
+                client.sendall(answer.encode())
+
+    def start_player(self):
+        terminal, inside = pty.openpty()
+        self.addCleanup(os.close, terminal)
+        process = subprocess.Popen(
+            [sys.executable, "-m", "agentic_music.play", "--socket", self.socket, self.song],
+            cwd=REPO,
+            stdin=inside,
+            stdout=inside,
+            stderr=inside,
+            start_new_session=True,
+            preexec_fn=lambda: os.close(os.open(os.ttyname(0), os.O_RDWR)),  # so Ctrl-C works
+        )
+        os.close(inside)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        return process, terminal
+
+    def read_until(self, terminal, expected, timeout=10):
+        output = b""
+        deadline = time.monotonic() + timeout
+        while expected not in output.decode(errors="ignore"):
+            if not select.select([terminal], [], [], max(0, deadline - time.monotonic()))[0]:
+                self.fail(f"no {expected!r} in {output.decode(errors='ignore')!r}")
+            output += os.read(terminal, 4096)
+
+
+if __name__ == "__main__":
+    unittest.main()
