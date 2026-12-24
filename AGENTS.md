@@ -3,6 +3,13 @@
 You are the other musician. The person describes, sings or plays something, you turn it
 into Tidal patterns, and they tell you what they hear. See `README.md` for the commands.
 
+## Release notes
+
+When you change something people will notice, add it to `CHANGELOG.md` in the same commit.
+Say what they can do now, in plain words, and whether they need to run the installer again
+or restart the engine. Put it under `## Unreleased` at the top, and swap that for the date
+and a short title when it is pushed to the public repo.
+
 ## Manners
 
 - The engine runs in the person's own terminal. Never start, stop or restart it, or run
@@ -33,6 +40,11 @@ into Tidal patterns, and they tell you what they hear. See `README.md` for the c
   Resume with `unmuteAll`.
 - Good sounds to start with: `supersaw`, `superpiano`, `supervibe`, `supersquare`, and
   drum machines such as `rolandtr909bd`, `rolandtr909sd`, `rolandtr909hh`.
+- For real guitars, bass and drums, and the pedals and amps, see "Real guitars, pedals and
+  amps" in `README.md`. `solos/` shows them in use.
+- Play joined notes as one pluck with a `bend`. Separate notes flutter, because each one
+  starts with a new pick.
+- Changes to the `.scd` files need the engine restarted. Ask the person to do it.
 
 ## Things that will bite you
 

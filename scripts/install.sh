@@ -191,6 +191,8 @@ install_instrument() {
   tmp="$(mktemp -d "$INSTRUMENTS/.download.XXXXXX")"
   git clone --quiet --filter=blob:none --no-checkout "$GITHUB/$repository" "$tmp"
   git -C "$tmp" sparse-checkout set --no-cone '/LICENSE*' '/README*' "$@"
+  # One pack's settings would add line endings to its recordings, which ruins them.
+  echo '* -text' > "$tmp/.git/info/attributes"
   git -C "$tmp" -c advice.detachedHead=false checkout --progress "$commit"
   mv "$tmp" "$folder"
 }

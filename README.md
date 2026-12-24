@@ -16,7 +16,7 @@ You'll need:
 - [Claude Code](https://claude.com/claude-code)
 - [Homebrew](https://brew.sh)
 - Apple's command line tools, which include Python: `xcode-select --install`
-- About 4 GB of free space
+- About 10 GB of free space
 
 Then, in this folder:
 
@@ -28,7 +28,7 @@ safe to run again, and `scripts/install.sh --check` shows what is missing.
 The drum samples come from [tidal-drum-machines](https://github.com/geikha/tidal-drum-machines),
 which doesn't state a license. Keep that in mind if you plan to release music made with them.
 
-The real instruments are free to make music with, and take about 3.5 GB:
+The real instruments are free to make music with, and take about 6 GB of space:
 
 | Instrument | Recordings |
 |---|---|
@@ -125,6 +125,38 @@ pattern keeps playing.
 - The engine uses the Mac's current sound output. To change it, restart the engine.
 - A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
 - Patterns are Haskell code and can do anything your user can. Only send ones you trust.
+
+## Real guitars, pedals and amps
+
+Some of the real instruments have names ready to use: the guitars `greenguitar` and
+`blackguitar` (add `mute` for short, muted notes), the bass `growlybass`, and the rock drums,
+such as `rustykick`, `rustysnare` and `rustyhat`. The full list is in
+[`agentic_music/instruments.scd`](agentic_music/instruments.scd).
+
+A guitar or bass note can bend, slide, hammer on and shake like a string, instead of being
+picked again for each new note:
+
+    note "0" # sound "greenguitar" # pS "bend" "0 0 0.1 2" # pF "vibrato" 0.5
+
+- `bend` is pairs of numbers: a time in seconds, and how many half steps away to be by then
+- `vibrato` is how far a finger pushes the string, in half steps. It only goes up, because
+  pushing a string can only tighten it
+
+Then plug it in. Each knob goes from 0 (off) to 1, and works on the whole channel:
+
+| Knob | What it is |
+|---|---|
+| `pF "neckpickup"` | Makes the guitar sound more like the neck pickup of a Stratocaster |
+| `pF "screamer"` | Tube Screamer TS808, worked out from the [parts in its circuit](https://www.electrosmash.com/posts/tube-screamer-analysis/) |
+| `pF "klon"` | Klon Centaur, worked out from the [parts in its circuit](https://github.com/jatinchowdhury18/KlonCentaur) |
+| `pF "guitaramp"` | A cranked Marshall and its speakers, shaped by ear |
+| `pF "imperial"` | A Tone King Imperial that only just breaks up, matched to a recording |
+| `pF "ampvolume"` | How loud either amp is |
+| `pF "squash"` | Compression for a drum kit |
+
+[`solos/`](solos) has two short demos of all this. With the engine running:
+
+    python3 -m agentic_music.send "$(cat solos/belief.tidal)"
 
 ## Record
 

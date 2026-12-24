@@ -11,6 +11,8 @@ s.options.inDevice = ServerOptions.outDevices.detect { |name|
 	ServerOptions.inDevices.includesEqual(name).not
 };
 s.latency = 0.3;
+~loadInstruments = (thisProcess.nowExecutingPath.dirname +/+ "instruments.scd").load;
+~channelEffects = (thisProcess.nowExecutingPath.dirname +/+ "channel_effects.scd").load;
 s.waitForBoot {
 	~dirt = SuperDirt(2, s);
 	~dirt.loadSoundFiles;
@@ -19,6 +21,26 @@ s.waitForBoot {
 		Quarks.folder +/+ "tidal-drum-machines/machines/*/*",
 		namingFunction: { |path| path.basename.replace("-", "") }
 	);
+	~pickTake = ~loadInstruments.(
+		~dirt.soundLibrary, Platform.userAppSupportDir +/+ "real-instruments"
+	);
+	~channelEffects.(2).do(_.add);
 	s.sync; // wait for the samples, so the first pattern is heard
 	~dirt.start(57120, 0 ! 12);
+	~dirt.orbits.do { |orbit|
+		orbit.set(
+			\diversion, ~pickTake, \squash, 0,
+			\neckpickup, 0, \screamer, 0, \klon, 0,
+			\guitaramp, 0, \imperial, 0, \ampvolume, 0.5
+		);
+		orbit.globalEffects = [
+			GlobalDirtEffect(\dirt_squash, [\squash]),
+			GlobalDirtEffect(\dirt_neckpickup, [\neckpickup]),
+			GlobalDirtEffect(\dirt_screamer, [\screamer]),
+			GlobalDirtEffect(\dirt_klon, [\klon]),
+			GlobalDirtEffect(\dirt_guitaramp, [\guitaramp, \ampvolume]),
+			GlobalDirtEffect(\dirt_imperial, [\imperial, \ampvolume])
+		] ++ orbit.globalEffects;
+		orbit.initNodeTree;
+	};
 };

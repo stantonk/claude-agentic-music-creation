@@ -1,0 +1,33 @@
+# Change log
+
+What changed for people who use this, newest first.
+
+## 2026-12-23: Real guitars, pedals and amps
+
+Run `scripts/install.sh` again to get the new instruments, then restart the engine. They need
+about 6 GB of space.
+
+### Added
+
+- Recordings of real instruments: drums, guitars, basses, saxophones, pianos, an orchestra
+  and more. The electric guitars, bass guitar and rock drums have names ready to use, such as
+  `greenguitar`, `growlybass` and `rustykick`
+- Guitar and bass notes that bend, slide and hammer on as one ringing string (`bend`), with
+  vibrato that only pushes the pitch up, as a finger does (`vibrato`)
+- A Tube Screamer and a Klon Centaur, worked out from the parts in their circuits
+- Two guitar amps: a cranked Marshall and a Tone King Imperial
+- A Stratocaster neck pickup sound, and compression for drum kits
+- `solos/`, with two short demos: "Belief" and "The Wind Cries Mary"
+- This change log
+
+## 2026-12-23: First release
+
+### Added
+
+- An engine that plays Tidal patterns from the terminal, and changes them without stopping
+  the music
+- `send`, which plays a pattern or says what is wrong with it
+- `record`, which saves what is playing to a WAV file
+- An installer for SuperCollider, SuperDirt, Tidal, synths and drum machines
+- Example scripts that find the notes in whistling, singing and guitar recordings
+- Instructions for coding agents on making music with someone
