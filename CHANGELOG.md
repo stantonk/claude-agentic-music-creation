@@ -2,7 +2,7 @@
 
 What changed for people who use this, newest first.
 
-## Unreleased
+## 2026-12-24: The music pauses while you dictate
 
 Close the player and open it again to get this. No need to restart the engine.
 
