@@ -61,6 +61,10 @@ room to breathe. They are things to consider, not rules.
 
 Read [docs/guitar-solos.md](docs/guitar-solos.md) before writing one.
 
+## Mixing a song
+
+Read [docs/mixing.md](docs/mixing.md) before balancing the parts, or when one drowns another.
+
 ## Things that will bite you
 
 - `gain` is a fourth power: 0.87 is about 5 dB down, and 1.15 is about 5 dB up.

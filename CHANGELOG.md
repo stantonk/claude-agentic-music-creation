@@ -2,6 +2,15 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-24: A guide to mixing
+
+No need to run the installer again or restart the engine.
+
+### Added
+
+- A [guide to mixing](docs/mixing.md), so Claude can balance a band: clearing room for each
+  part, where to stand the players, and settings to start from
+
 ## 2026-12-24: Room for the bass
 
 Restart the engine to get this. No need to run the installer again.

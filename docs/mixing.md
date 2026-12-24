@@ -1,0 +1,49 @@
+# Mixing
+
+These come from mixing a rock trio (one guitar, bass and drums) by ear, plus some reading. Like
+everything here, they are things to consider, not rules.
+
+## What worked by ear
+
+1. **Clear space before changing the volume.** When one part drowns another, they are often
+   sharing the same notes. The guitar was turned down again and again and still covered the band.
+   What fixed it was taking out its lows and standing it to one side.
+2. **Give each player a spot.** Kick and snare in the middle, guitar partway to one side, bass
+   partway to the other. The kick and snare felt weak when they were moved out to the side.
+3. **Don't only turn things down.** Bring the others up too, or the whole song ends up too quiet.
+4. **Turning an amp down doesn't tame it.** `ampvolume` comes after the distortion, so a guitar
+   can be quieter and still roar.
+5. **A trio is a trio.** Don't double the guitar or add an organ to make it bigger.
+
+## Settings to start from
+
+| Part | Setting |
+|---|---|
+| Guitar through an amp | `pF "lowcut" 100 # pF "place" (-0.4)` |
+| Bass | `pan 0.7`, with any deep layer under it left in the middle |
+| Kick and snare | `pan 0.5` |
+| Hi-hat | `pan 0.4` |
+
+- Use `place` for a guitar with an amp. `pan` comes before the amp, and the distortion evens the
+  two sides out again.
+- `ampvolume` is a plain volume: half is 6 dB down. `gain` is a fourth power: 1.15 is about 5 dB up.
+- Raise the bass and drums by the same amount to keep their balance with each other, and listen
+  for crackling.
+- A single speaker blends left and right together, so ask what they are listening on.
+
+## From reading
+
+Only the first of these has been tried here, at 100 Hz.
+
+- [Cut the guitar's lows](https://musicproductionwiki.com/articles/how-to-mix-a-rock-band) at 80 to
+  100 Hz for classic rock, and 120 to 150 Hz for heavier styles.
+- [Leave the bass some upper tones and a little drive](https://majormixing.com/how-to-mix-rock-music-mixing-tips-and-tricks/),
+  or it disappears on small speakers.
+- [Make the snare the loudest drum](https://majormixing.com/how-to-mix-rock-music-mixing-tips-and-tricks/).
+  If it vanishes, the guitars are usually in its space.
+
+## Working on it together
+
+- Change one thing, then replay the same few seconds, starting just before the full band comes in.
+- Ask which part is too loud or too quiet. "It's too quiet" can mean the song or one player.
+- When the balance is right, leave it alone.
