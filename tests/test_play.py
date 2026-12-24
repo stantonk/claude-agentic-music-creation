@@ -21,6 +21,16 @@ from agentic_music.play import status
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
+# The microphone counts as in use while a file exists, so talking near the tests can't fail them.
+PLAY = """
+import pathlib
+import sys
+from agentic_music import microphone
+from agentic_music import play
+microphone.in_use = pathlib.Path(sys.argv.pop(1)).exists
+play.main()
+"""
+
 FUNK = """do
   hush
   setcps (96/60/4)
@@ -276,6 +286,7 @@ class TerminalTest(unittest.TestCase):
         self.song = pathlib.Path(folder.name) / "miles-of-faith.tidal"
         self.song.write_text(FUNK)
         self.socket = pathlib.Path(folder.name) / "engine.sock"
+        self.talking = pathlib.Path(folder.name) / "talking"
         self.received = []
 
     def test_reads_keys_that_arrive_together(self):
@@ -293,6 +304,15 @@ class TerminalTest(unittest.TestCase):
         self.assertEqual(0, process.wait(5))
         self.assertIn("setCycle 0.0", self.received[0])
         self.assertEqual(["hush", "hush"], self.received[1:])
+
+    def test_pauses_while_someone_is_talking(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:01")
+        self.talking.touch()
+        self.read_until(terminal, "⏸ 0:01")
+        self.talking.unlink()
+        self.read_until(terminal, "▶ 0:02")
 
     def test_claude_and_the_keys_control_the_same_player(self):
         self.start_engine("ok")
@@ -393,7 +413,7 @@ class TerminalTest(unittest.TestCase):
         terminal, inside = pty.openpty()
         self.addCleanup(os.close, terminal)
         process = subprocess.Popen(
-            [sys.executable, "-m", "agentic_music.play", "--socket", self.socket, self.song],
+            [sys.executable, "-c", PLAY, self.talking, "--socket", self.socket, self.song],
             cwd=REPO,
             stdin=inside,
             stdout=inside,
