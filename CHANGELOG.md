@@ -13,6 +13,10 @@ No need to run the installer again or restart the engine.
   you can say "pause" or "go back a bit", or stop on a wrong note and say "that one".
   Ask for another song and it opens in the same player
 
+### Fixed
+
+- The player stays open while you restart the engine, and says when the engine is off
+
 ## 2026-12-23: Grand piano, and a startup fix
 
 Restart the engine to get this.

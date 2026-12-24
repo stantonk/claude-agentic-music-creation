@@ -281,6 +281,18 @@ class TerminalTest(unittest.TestCase):
         self.read_until(terminal, "▶")
         self.assertIsNone(process.poll())
 
+    def test_stays_open_while_the_engine_is_off(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:00")
+        self.socket.unlink()
+        self.assertIn("The engine isn't running", self.remote("play", "0:33").stderr)
+        os.write(terminal, b" ")
+        self.read_until(terminal, "The engine isn't running")
+        self.assertIsNone(process.poll())
+        self.start_engine("ok")
+        self.assertIn("▶ 0:33", self.remote("play", "0:33").stdout)
+
     def test_ctrl_c_stops_the_sound(self):
         self.start_engine("ok")
         process, terminal = self.start_player()

@@ -154,7 +154,12 @@ def single_keys():
 
 
 def send_to_engine(code, path):
-    accepted, message = send(code, path)
+    try:
+        accepted, message = send(code, path)
+    except (FileNotFoundError, ConnectionRefusedError):
+        raise SongError("The engine isn't running. Start it with: python3 -m agentic_music.engine") from None
+    except TimeoutError:
+        raise SongError("The engine did not answer in time.") from None
     if not accepted:
         raise SongError(message)
     if message:
@@ -243,12 +248,8 @@ def main():
             finally:
                 with contextlib.suppress(OSError):
                     send("hush", args.socket)
-    except (FileNotFoundError, ConnectionRefusedError) as error:
-        if error.filename:  # the song, as sockets don't name a file
-            sys.exit(f"There is no {error.filename}")
-        sys.exit("The engine isn't running. Start it with: python3 -m agentic_music.engine")
-    except TimeoutError:
-        sys.exit("The engine did not answer in time.")
+    except FileNotFoundError as error:
+        sys.exit(f"There is no {error.filename}")
     except SongError as error:
         sys.exit(str(error))
 
