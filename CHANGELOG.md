@@ -2,6 +2,15 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-24: A guide to guitar solos
+
+No need to run the installer again or restart the engine.
+
+### Added
+
+- A [guide to guitar solos](docs/guitar-solos.md), so Claude plays with more feel: louder and
+  softer notes, bends, slides, hammer-ons, and quick notes that fit the groove
+
 ## 2026-12-24: The music pauses while you dictate
 
 Close the player and open it again to get this. No need to restart the engine.

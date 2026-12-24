@@ -57,6 +57,10 @@ and a short title when it is pushed to the public repo.
 [docs/song-structure.md](docs/song-structure.md) has song lengths, shapes and where to leave
 room to breathe. They are things to consider, not rules.
 
+## Playing a guitar solo
+
+Read [docs/guitar-solos.md](docs/guitar-solos.md) before writing one.
+
 ## Things that will bite you
 
 - `gain` is a fourth power: 0.87 is about 5 dB down, and 1.15 is about 5 dB up.
