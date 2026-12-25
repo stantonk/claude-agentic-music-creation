@@ -201,6 +201,17 @@ the whole channel. Use any of them together. They are always in this order, exce
 - `pF "width"` is how far left and right they sit (0.8)
 - `pF "duck"` is how far the sound dips on every beat, to make way for the kick (0)
 
+## Finish the whole mix
+
+`pF "finish"` makes a song fuller and louder, as mastering does. It brings up the quiet
+detail, moves the lowest notes to the middle, and keeps the loudest moments from crackling.
+Set it from 0 (off) to 1 on `d1`, and it works on every channel:
+
+    d1 $ sound "bd*4" # pF "finish" 0.85
+
+It starts with the first sound on `d1`. If `d1` comes in later than the rest, add a silent
+sound to it, so the start is finished too: `stack [..., sound "bd" # gain 0]`.
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:

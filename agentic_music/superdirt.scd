@@ -14,6 +14,7 @@ s.latency = 0.3;
 ~loadInstruments = (thisProcess.nowExecutingPath.dirname +/+ "instruments.scd").load;
 ~synths = (thisProcess.nowExecutingPath.dirname +/+ "synths.scd").load;
 ~channelEffects = (thisProcess.nowExecutingPath.dirname +/+ "channel_effects.scd").load;
+~finish = (thisProcess.nowExecutingPath.dirname +/+ "finish.scd").load;
 s.waitForBoot {
 	~dirt = SuperDirt(2, s);
 	~dirt.loadSoundFiles;
@@ -27,6 +28,7 @@ s.waitForBoot {
 	);
 	~channelEffects.(2).do(_.add);
 	~synths.(2).do(_.add);
+	~finish.(2, Bus.control(s, 1).index).do(_.add);
 	s.sync; // wait for the samples, so the first pattern is heard
 	~dirt.start(57120, 0 ! 12);
 	~dirt.orbits.do { |orbit|
@@ -48,4 +50,10 @@ s.waitForBoot {
 		] ++ orbit.globalEffects;
 		orbit.initNodeTree;
 	};
+	~dirt.orbits[0].set(\finish, 0);
+	~dirt.orbits[0].globalEffects = ~dirt.orbits[0].globalEffects.add(
+		GlobalDirtEffect(\dirt_finish, [\finish])
+	);
+	~dirt.orbits[0].initNodeTree;
+	Synth.tail(RootNode(s), \finish);
 };

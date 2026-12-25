@@ -31,6 +31,42 @@ everything here, they are things to consider, not rules.
   for crackling.
 - A single speaker blends left and right together, so ask what they are listening on.
 
+## Dance music
+
+From mixing one trance song by ear, comparing versions at the same loudness:
+
+- **Finishing made the clearest difference.** `pF "finish"` made the song fuller. 1 was slightly too loud,
+  and 0.85 was right.
+- **Small touches were hard to hear.** Brighter synths, a click on the kick, a ride and extra
+  percussion, all at once, made no clear difference before the song was finished.
+- **Width was easy to hear.** Two professional tracks were about twice as wide as ours above the
+  bass. Play each big synth twice, with `pF "width" 0` and `pan 0` on one and `pan 1` on the
+  other, tuned slightly apart (`pF "spread"`). Keep the kick, the bass and one copy of the
+  tune in the middle.
+- **Brighten and widen together.** In the same version we opened up the synths' filters, added
+  cymbals at the sides and turned the low bass down. It was clearly better, but we didn't
+  try each change alone.
+- **Keep side cymbals together.** A ride on the right, in the gaps between the left one's taps,
+  sounded out of time. Taking turns being louder still felt odd. The same steps and the
+  same accents, at `pan 0.25` and `0.75`, fixed it.
+- **Match the loudness before comparing.** The louder version nearly always seems better.
+- **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
+  showed that the bass could be heard.
+
+From reading. The song already did some of this, but we haven't compared it with and without:
+
+- [Dip the synths on each kick](https://tracksensei.com/blog/how-to-mix-trance). The chords dip a
+  lot (`pF "duck" 0.8`) and the lead a little (0.25). The bass rests on the kick instead.
+- [Leave half a beat to a beat of near silence before a drop](https://tracksensei.com/blog/how-to-mix-trance).
+  Everything rests for the last beat, apart from the echoes.
+
+Not tried yet:
+
+- [Make every section grow](https://www.soundonsound.com/people/armin-van-buuren), with
+  automation and hidden layers. We only tried slowly brightening the synths, which was hard to hear.
+- [Cut the lows from the reverb](https://tracksensei.com/blog/how-to-mix-trance), and turn it down
+  just before the drop.
+
 ## From reading
 
 Only the first of these has been tried here, at 100 Hz.

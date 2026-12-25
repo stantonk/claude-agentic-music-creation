@@ -2,6 +2,16 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-25: Finish a whole mix
+
+Restart the engine to get this. No need to run the installer again.
+
+### Added
+
+- Finish a whole mix with `pF "finish"` on `d1`. It makes a song fuller and louder without
+  crackling. Songs that don't use it sound the same as before
+- The mixing guide has a section on dance music, including how to make synths sound wide
+
 ## 2026-12-25: Controls without a song, and full sound in AirPods
 
 Restart the engine, and open the player again, to get this. No need to run the installer.
