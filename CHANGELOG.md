@@ -2,6 +2,15 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-25: A trance synth
+
+Restart the engine to get this. No need to run the installer again.
+
+### Added
+
+- A big, wide synth, `trancesaw`, for soaring leads and chords. It is modelled on
+  measurements of the Roland JP-8000, and can dip on every beat to make way for the kick
+
 ## 2026-12-24: A guide to mixing
 
 No need to run the installer again or restart the engine.

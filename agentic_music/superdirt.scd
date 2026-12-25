@@ -12,6 +12,7 @@ s.options.inDevice = ServerOptions.outDevices.detect { |name|
 };
 s.latency = 0.3;
 ~loadInstruments = (thisProcess.nowExecutingPath.dirname +/+ "instruments.scd").load;
+~synths = (thisProcess.nowExecutingPath.dirname +/+ "synths.scd").load;
 ~channelEffects = (thisProcess.nowExecutingPath.dirname +/+ "channel_effects.scd").load;
 s.waitForBoot {
 	~dirt = SuperDirt(2, s);
@@ -25,6 +26,7 @@ s.waitForBoot {
 		~dirt.soundLibrary, Platform.userAppSupportDir +/+ "real-instruments"
 	);
 	~channelEffects.(2).do(_.add);
+	~synths.(2).do(_.add);
 	s.sync; // wait for the samples, so the first pattern is heard
 	~dirt.start(57120, 0 ! 12);
 	~dirt.orbits.do { |orbit|

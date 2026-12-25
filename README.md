@@ -179,6 +179,17 @@ the whole channel. Use any of them together. They are always in this order, exce
 
     python3 -m agentic_music.send "$(cat solos/belief.tidal)"
 
+## A big trance synth
+
+`trancesaw` is seven saw waves tuned slightly apart, like the Roland JP-8000's Super Saw:
+
+    note "0 3 7 5" # sound "trancesaw" # pF "duck" 0.3 # fadeTime 0.2
+
+- `pF "spread"` is how far apart they are tuned (0.4 to start with). It is sour near 1
+- `pF "sides"` is how loud the six outer waves are (0.7)
+- `pF "width"` is how far left and right they sit (0.8)
+- `pF "duck"` is how far the sound dips on every beat, to make way for the kick (0)
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:
