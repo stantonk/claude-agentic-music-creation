@@ -65,6 +65,15 @@ From mixing one trance song by ear, comparing versions at the same loudness:
   going up with the air rushing past. Run the whoosh right into the drop, so the crash caps it.
 - **A long note only plays from its start.** Starting the song halfway through the build skips
   the whoosh. Replay from where it begins.
+- **Drums lead the drop.** In a song we admired, the drums were 4 to 5 dB above the synths and
+  bass after the drop. Ours were 1 dB under. Turn the synths and bass down about 4 dB in the drops
+  (`|* gain 0.89`) and leave the drums alone, so nothing gets louder and nothing crackles.
+- **Let the synths pump.** Theirs dipped 6 to 8 dB on each kick, and ours 2 dB. In the drops,
+  `pF "duck"` went to 0.6 on the lead and sides, 0.7 on the arp, 0.85 on the chords, and 0.4 on
+  the rolling bass.
+- **Keep the deep lows empty before the drop.** `# hpf 100` on the whoosh lets the first kick
+  land in empty space. At 150 the whoosh sounded thin.
+- **Dropping the chords in the last bar** took too much away in this song. It may suit another.
 - **Match the loudness before comparing.** The louder version nearly always seems better.
 - **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
   showed that the bass could be heard.
