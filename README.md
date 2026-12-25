@@ -207,6 +207,20 @@ the whole channel. Use any of them together. They are always in this order, exce
 - `pF "width"` is how far left and right they sit (0.8)
 - `pF "duck"` is how far the sound dips on every beat, to make way for the kick (0)
 
+`riser` is the rush of air before a drop. Play one long note that ends where the drop starts:
+
+    slow 8 $ note "0" # sound "riser" # legato 1 # room 0.3 # size 0.85
+
+It is soft noise, different in each ear, that comes out of nothing, gets brighter, rushes in
+over the second half and stops dead.
+
+- `pF "risefrom"` and `pF "riseto"` are where the brightness starts and ends, in Hz (300 and 9000)
+- `pF "jet"` is how much it rings like a plane going over (0.5). 0 is plain air
+- `pF "late"` is how long it waits before rushing in (5). Lower numbers bring it in sooner
+
+It rings at a quarter of its brightness, so set `riseto` to four times a note in the song's key.
+"Dance music" in [docs/mixing.md](docs/mixing.md) has what worked.
+
 ## Finish the whole mix
 
 `pF "finish"` makes a song fuller and louder, as mastering does. It brings up the quiet

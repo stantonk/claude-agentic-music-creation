@@ -30,6 +30,18 @@
 			// SuperDirt ends the note, and `fadeTime` lets it ring.
 			var hold = EnvGen.ar(Env.linen(0.003, sustain + 5, 0.01), doneAction: 2);
 			Out.ar(out, DirtPan.ar(sound, numChannels, pan, hold * Lag.ar(room, 0.002)));
+		}),
+		// `riser`: the rush of air before a drop. One long note is soft noise, different in each ear,
+		// through a filter that opens from `risefrom` to `riseto` (in Hz) over the note. It comes out of nothing,
+		// rushes in at the end and stops dead. `jet` is how much it rings like a plane going over (0 to 1).
+		// `late` is how long it waits before rushing in: 5 is the last third of the note, and 2 is most of it.
+		SynthDef(\riser, { |out, sustain = 1, pan = 0, risefrom = 300, riseto = 9000, jet = 0.5, late = 5|
+			var cutoff = XLine.kr(risefrom, riseto, sustain);
+			var noise = { PinkNoise.ar } ! 2;
+			var air = HPF.ar(RLPF.ar(noise, cutoff, 0.5), 40) * 3;
+			var ring = CombL.ar(air, 0.05, 4 / cutoff, 54 / cutoff);
+			var rush = EnvGen.ar(Env([0, 1, 0], [0.995, 0.005], [late, 0]), timeScale: sustain, doneAction: 2);
+			Out.ar(out, DirtPan.ar(air + (jet * ring), numChannels, pan, rush));
 		})
 	]
 }

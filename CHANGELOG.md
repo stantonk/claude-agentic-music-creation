@@ -4,9 +4,12 @@ What changed for people who use this, newest first.
 
 ## Unreleased
 
-Run `scripts/install.sh --listen` to get this. Nothing else changes.
+Restart the engine to get `riser`, and run `scripts/install.sh --listen` to get the listening tools.
 
 ### Added
+
+- `riser`, the rush of air before a drop: one long note of soft noise that comes out of
+  nothing, gets brighter and rushes in. See "A big trance synth" in `README.md`
 
 - Learn from a finished song. `uv run python -m agentic_music.listen song.m4a` finds its tempo
   and sections, splits it into drums, bass line, voice and the rest, and shows what changes

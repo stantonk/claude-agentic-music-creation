@@ -53,6 +53,18 @@ From mixing one trance song by ear, comparing versions at the same loudness:
   tune that walked up and down the scale sounded like music theory. Mostly one note, in a
   bouncy rhythm, repeated while the chords changed under it, made it danceable. Leave a
   short stop before it.
+- **A whoosh comes out of nothing.** Noise that could be heard through the whole build sounded like
+  static, and a narrow band of it sounded like wind. `riser` starts silent and rushes in.
+  `pF "late" 2` over an eight-bar build was right. Over the last two bars only, it was far too late.
+- **Tune the whoosh to the song.** Its ring clashed until it ended on the note the rising synth
+  was heading for (`pF "riseto"` is four times that note's frequency). Ending high sounded whistly.
+- **The rising synth drives the build.** The whoosh is the icing, and must stay quieter. The synth
+  has to grow louder as well as higher: one long note can't, so play a note per bar, each louder,
+  with `accelerate` carrying the pitch on.
+- **Synth in the middle, whoosh at the sides.** `pF "width" 0` on the rising synth, like a rocket
+  going up with the air rushing past. Run the whoosh right into the drop, so the crash caps it.
+- **A long note only plays from its start.** Starting the song halfway through the build skips
+  the whoosh. Replay from where it begins.
 - **Match the loudness before comparing.** The louder version nearly always seems better.
 - **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
   showed that the bass could be heard.

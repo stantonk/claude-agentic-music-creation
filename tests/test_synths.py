@@ -64,7 +64,70 @@ class TranceSawTest(unittest.TestCase):
         self.assertLess(next_beat, 0.6 * start)
 
 
-def render(cases):
+class RiserTest(unittest.TestCase):
+    """Renders a two-second rise to a file. Nothing reaches the speakers."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rendered = render({
+            "rise": {},
+            "dull": {"riseto": 1500},
+            "sooner": {"late": 2},
+            "held": {"risefrom": 2000, "riseto": 2000},
+            "held_plain": {"risefrom": 2000, "riseto": 2000, "jet": 0},
+        }, synth="riser")
+
+    def test_it_gets_brighter_all_the_way_up(self):
+        left, _ = self.rendered["rise"]
+        steps = [brightness(between(left, start, start + 0.3)) for start in (0.1, 0.6, 1.1, 1.6)]
+        self.assertEqual(sorted(steps), steps)
+        self.assertGreater(steps[-1], 4 * steps[0])
+
+    def test_it_comes_out_of_nothing_and_rushes_in_at_the_end(self):
+        left, _ = self.rendered["rise"]
+        early, middle, late = (loudness(between(left, start, start + 0.2)) for start in (0.4, 0.9, 1.75))
+        self.assertLess(early, 0.05 * late)
+        self.assertLess(middle, 0.15 * late)
+        self.assertGreater(middle, 2 * early)
+
+    def test_late_sets_how_long_it_waits(self):
+        usual, _ = self.rendered["rise"]
+        sooner, _ = self.rendered["sooner"]
+        self.assertGreater(loudness(between(sooner, 0.9, 1.1)), 2 * loudness(between(usual, 0.9, 1.1)))
+        self.assertAlmostEqual(1, loudness(between(sooner, 1.6, 1.95)) / loudness(between(usual, 1.6, 1.95)), delta=0.6)
+
+    def test_jet_rings_like_a_plane_going_over(self):
+        for name, wanted in (("held", self.assertGreater), ("held_plain", self.assertLess)):
+            with self.subTest(name=name):
+                left, _ = self.rendered[name]
+                sound = between(left, 1.4, 1.9)
+                ringing = sum(strength(sound, note + shift) for note in (500, 1000, 1500) for shift in range(-12, 13, 4))
+                between_them = sum(strength(sound, note + shift) for note in (750, 1250, 1750) for shift in range(-12, 13, 4))
+                wanted(ringing, 2 * between_them)
+
+    def test_it_fades_in_and_stops_dead(self):
+        left, _ = self.rendered["rise"]
+        late = loudness(between(left, 1.75, 1.95))
+        self.assertLess(loudness(between(left, 0, 0.02)), 0.02 * late)
+        self.assertLess(loudness(between(left, 2.0, 2.05)), 0.02 * late)
+
+    def test_it_rumbles_underneath(self):
+        left, _ = self.rendered["rise"]
+        sound = between(left, 1.2, 1.95)
+        rumble = sum(strength(sound, low) for low in range(60, 160, 5))
+        higher = sum(strength(sound, high) for high in range(400, 500, 5))
+        self.assertGreater(rumble, 2 * higher)
+
+    def test_each_ear_hears_its_own_noise(self):
+        self.assertGreater(difference(self.rendered["rise"]), 1)
+
+    def test_riseto_sets_how_bright_it_ends(self):
+        bright, _ = self.rendered["rise"]
+        dull, _ = self.rendered["dull"]
+        self.assertGreater(brightness(between(bright, 1.6, 1.9)), 2 * brightness(between(dull, 1.6, 1.9)))
+
+
+def render(cases, synth="trancesaw"):
     with tempfile.TemporaryDirectory() as folder:
         jobs = "\n".join(
             f'render.("{name}", [{", ".join(f"{chr(92)}{knob}, {value}" for knob, value in knobs.items())}]);'
@@ -77,16 +140,16 @@ def render(cases):
         var render = { |name, knobs|
             var path = "%s" +/+ name;
             Score((synths ++ [listen]).collect { |each| [0.0, [\\d_recv, each.asBytes]] } ++ [
-                [0.01, [\\s_new, \\trancesaw, 1001, 1, 0, \\out, 20, \\freq, %d, \\sustain, 2] ++ knobs],
+                [0.01, [\\s_new, \\%s, 1001, 1, 0, \\out, 20, \\freq, %d, \\sustain, 2] ++ knobs],
                 [0.01, [\\s_new, \\listen, 1002, 1, 0]],
-                [2.01, [\\c_set, 0, 0]]
+                [2.11, [\\c_set, 0, 0]]
             ]).recordNRT(path ++ ".osc", path ++ ".wav", sampleRate: %d,
                 headerFormat: "WAV", sampleFormat: "int16",
                 options: ServerOptions.new.numOutputBusChannels_(2),
                 action: { left = left - 1; if(left == 0) { 0.exit } });
         };
         %s
-        """ % (REPO / "agentic_music/synths.scd", len(cases), folder, NOTE, RATE, jobs))
+        """ % (REPO / "agentic_music/synths.scd", len(cases), folder, synth, NOTE, RATE, jobs))
         try:
             output = subprocess.run(
                 [SCLANG, "-u", "57193", script],
@@ -116,6 +179,11 @@ def mono(ears):
 def difference(ears):
     left, right = (between(ear, 0.25, 1.75) for ear in ears)
     return loudness([a - b for a, b in zip(left, right)]) / loudness(left)
+
+
+def brightness(samples):
+    """How fast the sound wiggles: the size of its sample-to-sample steps, next to its size."""
+    return loudness([b - a for a, b in zip(samples, samples[1:])]) / loudness(samples)
 
 
 def between(samples, start, end):
