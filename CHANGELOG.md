@@ -2,6 +2,23 @@
 
 What changed for people who use this, newest first.
 
+## 2026-12-25: Controls without a song, and full sound in AirPods
+
+Restart the engine, and open the player again, to get this. No need to run the installer.
+
+### Added
+
+- The player opens without a song too, with `python3 -m agentic_music.play`. Its keys then
+  pause, resume and move through whatever is playing. Claude can still open a song in it
+
+### Fixed
+
+- Dictating no longer spoils the sound in AirPods and other Bluetooth headphones. While the
+  engine is on, it keeps the Mac on its own microphone instead of the headphones', and
+  tells you when it changes it
+- If the headphones' microphone is used anyway, the engine starts its sound again afterwards
+- When the engine restarts, the player waits and then plays on from the same spot
+
 ## 2026-12-25: A trance synth
 
 Restart the engine to get this. No need to run the installer again.

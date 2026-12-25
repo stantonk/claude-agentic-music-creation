@@ -18,16 +18,20 @@ from agentic_music.play import keys
 from agentic_music.play import obey
 from agentic_music.play import read_song
 from agentic_music.play import status
+from agentic_music.tidal import TidalSession
+from tests.fake_superdirt import FakeSuperDirt
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
 # The microphone counts as in use while a file exists, so talking near the tests can't fail them.
+# The tests must not change the Mac's real microphone either.
 PLAY = """
 import pathlib
 import sys
 from agentic_music import microphone
 from agentic_music import play
 microphone.in_use = pathlib.Path(sys.argv.pop(1)).exists
+microphone.spare_headphones = lambda: "The Mac now uses its own microphone."
 play.main()
 """
 
@@ -151,49 +155,49 @@ class PlayerTest(unittest.TestCase):
 
     def test_pauses_while_someone_is_talking(self):
         self.play_until(38)
-        self.player.microphone(True)
+        self.player.interrupt(True)
         self.assertEqual("hush", self.sent[-1])
         self.assertFalse(self.player.playing)
         self.now += 6
-        self.player.microphone(False)
+        self.player.interrupt(False)
         self.assertIn("setCycle 15.2\n", self.sent[-1])
         self.assertTrue(self.player.playing)
 
     def test_can_play_on_while_the_microphone_stays_on(self):
         self.play_until(38)
-        self.player.microphone(True)
+        self.player.interrupt(True)
         self.player.play()
-        self.player.microphone(True)
+        self.player.interrupt(True)
         self.assertTrue(self.player.playing)
 
     def test_talking_while_paused_sends_nothing(self):
         self.play_until(38)
         self.player.pause()
-        self.player.microphone(True)
-        self.player.microphone(False)
+        self.player.interrupt(True)
+        self.player.interrupt(False)
         self.assertEqual(2, len(self.sent))
 
     def test_stays_paused_if_claude_pauses_it_while_someone_is_talking(self):
         self.play_until(38)
-        self.player.microphone(True)
+        self.player.interrupt(True)
         obey(self.player, "pause")
-        self.player.microphone(False)
+        self.player.interrupt(False)
         self.assertFalse(self.player.playing)
 
     def test_does_not_restart_music_that_was_played_on_while_talking(self):
         self.play_until(38)
-        self.player.microphone(True)
+        self.player.interrupt(True)
         self.player.play()
-        self.player.microphone(False)
+        self.player.interrupt(False)
         self.assertEqual(3, len(self.sent))
 
     def test_tries_to_play_on_only_once(self):
         self.play_until(38)
-        self.player.microphone(True)
+        self.player.interrupt(True)
         self.path.write_text(FUNK.replace("resetCycles", ""))
         with self.assertRaises(SongError):
-            self.player.microphone(False)
-        self.player.microphone(False)
+            self.player.interrupt(False)
+        self.player.interrupt(False)
         self.assertFalse(self.player.playing)
 
     def test_shows_time_and_section(self):
@@ -277,6 +281,90 @@ class PlayerTest(unittest.TestCase):
         self.now += DELAY + seconds
 
 
+class NoSongTest(unittest.TestCase):
+    """Controls music that was sent to a real, silent Tidal without opening a song."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.superdirt = FakeSuperDirt()
+        cls.addClassCleanup(cls.superdirt.close)
+        cls.tidal = TidalSession(superdirt_port=cls.superdirt.port)
+        cls.addClassCleanup(cls.tidal.close)
+
+    def setUp(self):
+        self.tidal.send("do { hush; unmuteAll; setcps 1 }")
+        self.sent = []
+        self.player = Player(None, self.send)
+
+    def test_plays_on_from_where_it_was_paused(self):
+        self.tidal.send('do { d1 $ slow 16 $ sound "a b c d e f g h i j k l m n o p"; setCycle 0 }')
+        self.superdirt.wait_for("c")
+        self.player.pause()
+        self.assertEqual("⏸ no song open", status(self.player, 80))
+        time.sleep(0.5)  # for the notes already on their way
+        self.assertEqual(set(), self.superdirt.names_during(3))
+        self.player.play()
+        self.assertEqual("▶ no song open", status(self.player, 80))
+        self.superdirt.wait_for("e")
+        self.assertNotIn("h", {name for _, name in self.superdirt.events})
+
+    def test_arrows_move_while_playing_and_while_paused(self):
+        self.tidal.send('do { d1 $ slow 32 $ sound "early*20 late*12"; setCycle 0 }')
+        self.superdirt.wait_for("early")
+        self.player.move(22)
+        self.superdirt.wait_for("late")
+        self.player.pause()
+        self.player.move(-1000)
+        time.sleep(0.5)
+        self.assertEqual(set(), self.superdirt.names_during(1))
+        self.player.play()
+        time.sleep(0.5)
+        self.assertEqual({"early"}, self.superdirt.names_during(1.5))
+
+    def test_opening_a_song_while_paused_is_heard(self):
+        self.player.pause()
+        self.assertIn("▶ 0:00 / 3:47", obey(self.player, f"play {self.song_file()}"))
+        self.superdirt.wait_for("rustykick")
+
+    def test_pausing_twice_keeps_the_spot(self):
+        self.player.pause()
+        sent = len(self.sent)
+        obey(self.player, "pause")
+        self.assertEqual(sent, len(self.sent))
+
+    def test_claude_can_control_it(self):
+        self.assertEqual("ok\n▶ no song open", obey(self.player, "where"))
+        self.assertEqual("ok\n⏸ no song open", obey(self.player, "pause"))
+        self.assertEqual("ok\n▶ no song open", obey(self.player, "play"))
+        self.assertRegex(obey(self.player, "play 0:33"), "^error\n.*play solos/.*tidal 0:33")
+        self.assertRegex(obey(self.player, "play missing.tidal"), "^error\nThere is no missing.tidal")
+
+    def test_pauses_while_someone_is_talking(self):
+        self.player.interrupt(True)
+        self.assertFalse(self.player.playing)
+        self.player.interrupt(False)
+        self.assertTrue(self.player.playing)
+
+    def test_an_engine_that_restarts_has_nothing_to_play_on(self):
+        self.player.interrupt(True)
+        sent = len(self.sent)
+        self.player.engine_stopped()
+        self.player.interrupt(False)
+        self.assertTrue(self.player.playing)
+        self.assertEqual(sent, len(self.sent))
+
+    def send(self, code):
+        self.sent.append(code)
+        self.tidal.send(code)
+
+    def song_file(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = pathlib.Path(folder.name) / "miles-of-faith.tidal"
+        path.write_text(FUNK.replace("  unmuteAll\n", ""))
+        return path
+
+
 class TerminalTest(unittest.TestCase):
     """Runs the real command in a terminal, with a stand-in for the engine."""
 
@@ -305,6 +393,32 @@ class TerminalTest(unittest.TestCase):
         self.assertIn("setCycle 0.0", self.received[0])
         self.assertEqual(["hush", "hush"], self.received[1:])
 
+    def test_opens_without_a_song(self):
+        self.start_engine("ok")
+        process, terminal = self.start_player(song=False)
+        self.read_until(terminal, "▶ no song open")
+        self.assertEqual([], self.received)
+        os.write(terminal, b" ")
+        self.read_until(terminal, "⏸ no song open")
+        os.write(terminal, b"q")
+        self.assertEqual(0, process.wait(5))
+        self.assertEqual(["hush", "unmuteAll"], self.received[-2:])
+
+    def test_opens_a_song_later(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player(song=False)
+        self.read_until(terminal, "▶ no song open")
+        self.remote("play", self.song, "0:33")
+        self.read_until(terminal, "▶ 0:33 / 3:47")
+
+    def test_waits_for_the_engine_without_a_song(self):
+        process, terminal = self.start_player(song=False)
+        self.read_until(terminal, "The engine isn't running")
+        self.start_engine("ok")
+        os.write(terminal, b" ")
+        self.read_until(terminal, "⏸ no song open")
+        self.assertIsNone(process.poll())
+
     def test_pauses_while_someone_is_talking(self):
         self.start_engine("ok")
         _, terminal = self.start_player()
@@ -312,6 +426,20 @@ class TerminalTest(unittest.TestCase):
         self.talking.touch()
         self.read_until(terminal, "⏸ 0:01")
         self.talking.unlink()
+        self.read_until(terminal, "▶ 0:02")
+
+    def test_says_when_it_changed_the_microphone(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "The Mac now uses its own microphone.")
+
+    def test_plays_on_after_the_engine_restarts(self):
+        self.start_engine("ok")
+        _, terminal = self.start_player()
+        self.read_until(terminal, "▶ 0:01")
+        self.socket.unlink()
+        self.read_until(terminal, "⏸ 0:01")
+        self.start_engine("ok")
         self.read_until(terminal, "▶ 0:02")
 
     def test_claude_and_the_keys_control_the_same_player(self):
@@ -409,11 +537,11 @@ class TerminalTest(unittest.TestCase):
                 self.received.append(request.read())
                 client.sendall(answer.encode())
 
-    def start_player(self):
+    def start_player(self, song=True):
         terminal, inside = pty.openpty()
         self.addCleanup(os.close, terminal)
         process = subprocess.Popen(
-            [sys.executable, "-c", PLAY, self.talking, "--socket", self.socket, self.song],
+            [sys.executable, "-c", PLAY, self.talking, "--socket", self.socket, *([self.song] if song else [])],
             cwd=REPO,
             stdin=inside,
             stdout=inside,
@@ -441,7 +569,10 @@ class TerminalTest(unittest.TestCase):
         while expected not in output.decode(errors="ignore"):
             if not select.select([terminal], [], [], max(0, deadline - time.monotonic()))[0]:
                 self.fail(f"no {expected!r} in {output.decode(errors='ignore')!r}")
-            output += os.read(terminal, 4096)
+            read = os.read(terminal, 4096)
+            if not read:
+                self.fail(f"the player closed without {expected!r}: {output.decode(errors='ignore')!r}")
+            output += read
 
 
 if __name__ == "__main__":

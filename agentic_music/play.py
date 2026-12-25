@@ -1,4 +1,5 @@
 """Plays a song, showing where you are in it. The engine must be running.
+Without a song, it controls whatever is playing.
 
 Space pauses and plays, the left and right arrows go back and forward 5 seconds, q quits.
 It pauses while an app is using the microphone, such as for dictation.
@@ -26,6 +27,12 @@ from agentic_music.send import send
 DELAY = 0.1  # seconds between Tidal accepting a song and the first sound
 STEP = 5  # seconds the arrow keys move
 PLAYER_SOCKET = SOCKET.with_name(".player.sock")
+
+# For music that didn't come from an open song. Only Tidal knows where that is.
+PAUSE = ("paused <- getnow", "mapM_ mute [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]")
+RESUME = "do { setCycle paused; unmuteAll }"
+MOVE = "do {{ now <- getnow; cps <- getcps; setCycle (max 0 (now + ({}) * cps)) }}"
+MOVE_PAUSED = "paused <- fmap (\\cps -> max 0 (paused + ({}) * cps)) getcps"
 
 TEMPO = re.compile(r"^\s*setcps\s+\(?([\d./* ]+)", re.MULTILINE)
 SECTIONS = re.compile(r"-- bars:((?:.*,\n\s*--)*.*)")  # goes on while lines end in a comma
@@ -74,21 +81,27 @@ class Player:
         self._send = send
         self._clock = clock
         self._position = 0  # where it was at _started, or where it is paused
-        self._started = None
-        self._microphone = False
-        self._interrupted = False  # paused by the microphone, so it plays on after
-        self.song = read_song(path.read_text())
+        self._started = None if path else clock()  # without a song, music may be playing already
+        self._interruption = False  # someone is talking, or the engine is off
+        self._interrupted = False  # paused by that, so it plays on after
+        self.song = read_song(path.read_text()) if path else None
 
     @property
     def playing(self):
         return self._started is not None
 
+    @property
+    def muted(self):
+        return not self.song and not self.playing
+
     def position(self):
-        if not self.playing:
+        if not self.playing or not self.song:
             return self._position
         return self._inside(self._position + max(0, self._clock() - self._started))
 
     def play(self, start=None, path=None):
+        if not (path or self.path):
+            return self._resume(start)
         if start is None:
             start = 0 if path else self.position()
         path = path or self.path
@@ -97,37 +110,64 @@ class Player:
             start = 0
         self._send(song.code_from(start))
         self._interrupted = False
+        if self.muted:
+            self._send("unmuteAll")
         # Only now, as the old song plays on if this one has a mistake.
         self.path = path
         self.song = song
         self._position = start
         self._started = self._clock() + DELAY
 
+    def _resume(self, start):
+        if start is not None:
+            raise SongError("No song is open. Name one too, such as: play solos/belief.tidal 0:33")
+        self._send(RESUME)
+        self._interrupted = False
+        self._started = self._clock()
+
     def pause(self):
+        if not self.song:
+            if self.playing:
+                for code in PAUSE:
+                    self._send(code)
+            self._started = None
+            self._interrupted = False
+            return
         self._position = self.position()
         self._started = None
         self._interrupted = False
         self._send("hush")
 
     def move(self, seconds):
+        if not self.song:
+            self._send((MOVE if self.playing else MOVE_PAUSED).format(seconds))
+            return
         position = self._inside(self.position() + seconds)
         if self.playing:
             self.play(position)
         else:
             self._position = position
 
-    def microphone(self, in_use):
-        started = in_use and not self._microphone
-        self._microphone = in_use
+    def interrupt(self, interruption):
+        started = interruption and not self._interruption
+        self._interruption = interruption
         if started and self.playing:
-            self.pause()
-            self._interrupted = True
-        elif self._interrupted and not in_use:
+            try:
+                self.pause()
+            finally:
+                self._interrupted = not self.playing
+        elif self._interrupted and not interruption:
             self._interrupted = False
             self.play()
 
+    def engine_stopped(self):
+        """Forgets music that didn't come from a song, as only the engine had it."""
+        if not self.song:
+            self._started = self._clock()
+            self._interrupted = False
+
     def stop_at_end(self):
-        if self.playing and self.position() == self.song.length:
+        if self.song and self.playing and self.position() == self.song.length:
             self.pause()
 
     def _inside(self, seconds):
@@ -137,7 +177,10 @@ class Player:
 def status(player, columns):
     position = player.position()
     song = player.song
-    line = f"{'▶' if player.playing else '⏸'} {minutes(position)}"
+    symbol = "▶" if player.playing else "⏸"
+    if not song:
+        return f"{symbol} no song open"[: columns - 1]
+    line = f"{symbol} {minutes(position)}"
     if song.length:
         name = [name for start, name in song.sections if start <= position][-1]
         line += f" / {minutes(song.length)} "
@@ -198,6 +241,8 @@ def obey(player, request):
         return f"error\n{error}"
     except FileNotFoundError:
         return f"error\nThere is no {path or player.path}"
+    if not player.song:
+        return f"ok\n{status(player, 80)}"
     cycle = round(player.position() * player.song.cps, 2)
     return f"ok\n{player.path}, cycle {cycle}\n{status(player, 80)}"
 
@@ -219,12 +264,15 @@ def press(player, pressed):
         player.move(steps * STEP)
 
 
-def run(player, server):
-    player.play()
+def run(player, server, engine):
+    if player.song:
+        player.play()
     while True:
         player.stop_at_end()
+        if not engine.exists():
+            player.engine_stopped()
         try:
-            player.microphone(microphone.in_use())
+            player.interrupt(microphone.in_use() or not engine.exists())
         except SongError as error:
             print(f"\r\x1b[K{error}")
         print(f"\r\x1b[K{status(player, shutil.get_terminal_size().columns)}", end="", flush=True)
@@ -248,7 +296,7 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--socket", type=pathlib.Path, default=SOCKET)
-    parser.add_argument("song", type=pathlib.Path, help="for example: solos/belief.tidal")
+    parser.add_argument("song", type=pathlib.Path, nargs="?", help="for example: solos/belief.tidal")
     args = parser.parse_args()
     if not sys.stdin.isatty():
         sys.exit("Run this in a terminal, so it can read the keys you press.")
@@ -259,15 +307,19 @@ def main():
     signal.signal(signal.SIGHUP, stop)
     try:
         player = Player(args.song, lambda code: send_to_engine(code, args.socket))
+        if message := microphone.spare_headphones():
+            print(message)
         print("space: pause or play   ← →: back or forward 5 seconds   q: quit")
         with listen(args.socket.with_name(PLAYER_SOCKET.name)) as server, single_keys():
             try:
-                run(player, server)
+                run(player, server, args.socket)
             except KeyboardInterrupt:
                 pass
             finally:
                 with contextlib.suppress(OSError):
                     send("hush", args.socket)
+                    if player.muted:
+                        send("unmuteAll", args.socket)  # or the next music would be silent
     except FileNotFoundError as error:
         sys.exit(f"There is no {error.filename}")
     except SongError as error:

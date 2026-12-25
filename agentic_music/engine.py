@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+from agentic_music import microphone
 from agentic_music.tidal import REPO
 from agentic_music.tidal import TidalError
 from agentic_music.tidal import TidalSession
@@ -20,6 +21,7 @@ SUPERDIRT_PORT = 57120
 SCSYNTH_PORT = 57110
 SOCKET = REPO / ".engine.sock"
 LOG = REPO / ".superdirt.log"
+SETTLE = 3  # seconds for headphones to go back to playing music
 
 
 class EngineError(Exception):
@@ -115,8 +117,21 @@ def listen(path):
             path.unlink(missing_ok=True)
 
 
-def serve(server, tidal, supercollider):
+def serve(server, tidal, supercollider, spoiled):
+    """Plays what it is sent. Returns when the sound needs to be started again: headphones
+    leave it distorted once their microphone has been used."""
+    last_used = time.monotonic()
+    said = None
     while True:
+        if microphone.headphones_in_use():
+            spoiled = True
+            last_used = time.monotonic()
+        elif spoiled and time.monotonic() - last_used > SETTLE:
+            return
+        message = microphone.spare_headphones()
+        if message and message != said:
+            print(message, flush=True)
+            said = message
         if supercollider.poll() is not None:
             raise EngineError(f"SuperCollider has stopped. See {LOG}")
         if not tidal.is_running():
@@ -147,6 +162,20 @@ def reply(client, tidal):
     client.sendall(answer.encode())
 
 
+def run(path):
+    while True:
+        if message := microphone.spare_headphones():
+            print(message, flush=True)
+        spoiled = microphone.headphones_in_use()
+        print("Starting SuperCollider and Tidal...", flush=True)
+        with superdirt() as supercollider:
+            with contextlib.closing(TidalSession(SUPERDIRT_PORT)) as tidal:
+                with listen(path) as server:
+                    print("Ready. Press Ctrl-C to stop.", flush=True)
+                    serve(server, tidal, supercollider, spoiled)
+        print("Your headphones' microphone was used, which spoils the sound.", flush=True)
+
+
 def stop(signum, frame):
     raise KeyboardInterrupt
 
@@ -161,12 +190,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGHUP, stop)
     try:
-        print("Starting SuperCollider and Tidal...", flush=True)
-        with superdirt() as supercollider:
-            with contextlib.closing(TidalSession(SUPERDIRT_PORT)) as tidal:
-                with listen(args.socket) as server:
-                    print("Ready. Press Ctrl-C to stop.", flush=True)
-                    serve(server, tidal, supercollider)
+        run(args.socket)
     except KeyboardInterrupt:
         print("\nStopped.")
     except (EngineError, TidalError) as error:

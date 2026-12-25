@@ -29,6 +29,9 @@ and a short title when it is pushed to the public repo.
   `play 0:33`, or `play solos/belief.tidal` to switch songs. "Pause" means pause the player. When they say "that note", ask it `where`.
 - While the player is open, change the song's file and use `play 0:33` to let them hear it.
   Don't use `send`, which would leave the player's clock wrong.
+- They can also open the player without a song, for just the keys. They then control
+  whatever you `send`. If they have paused it, new music is silent until they press space.
+  Open whole songs in it with `remote play song.tidal`, so they see the time too.
 - Record audio only when asked. Analyse their recordings on this computer, and don't
   upload them anywhere without asking.
 - Talk about the music in plain words. Explain theory when they are curious.

@@ -18,7 +18,7 @@ def main():
     try:
         accepted, message = send(" ".join(request), args.socket)
     except (FileNotFoundError, ConnectionRefusedError):
-        sys.exit("The player isn't open. Open it with: python3 -m agentic_music.play song.tidal")
+        sys.exit("The player isn't open. Open it with: python3 -m agentic_music.play")
     except TimeoutError:
         sys.exit("The player did not answer in time.")
     if not accepted:

@@ -70,9 +70,10 @@ To see where you are in a song, play it from your own terminal:
     python3 -m agentic_music.play solos/belief.tidal
 
 Space pauses and plays, the left and right arrows go back and forward 5 seconds, and q
-quits. It also pauses while an app is using your microphone, such as for dictation, then
-plays on. A song with a line like this also gets a progress bar and the name of each
-section, where the numbers are bars:
+stops the music and quits. Leave out the song to control whatever is playing. It also
+pauses while an app is using your microphone, such as for dictation, then plays on. A song
+with a line like this also gets a progress bar and the name of each section, where the
+numbers are bars:
 
     -- bars: 0 intro, 8 verse, 24 chorus, 40 end
 
@@ -138,6 +139,16 @@ pattern keeps playing.
 
 - A `WARNING` after `ok` means the sound has stopped or will be distorted.
 - The engine uses the Mac's current sound output. To change it, restart the engine.
+- Bluetooth headphones, such as AirPods, distort the music while their microphone is in use.
+  So while the engine is on, it keeps the Mac on its own microphone, and says so when it
+  changes it. If the headphones' microphone is used anyway, the engine starts its sound again
+  afterwards, and the player plays on from the same spot. If your dictation app has its own
+  microphone setting, pick the Mac's there too.
+- The player can't tell when you are dictating if your dictation app uses a different
+  microphone from the one in System Settings > Sound > Input, or if one audio interface is
+  both your microphone and your speakers. Press space to pause instead.
+- An app that keeps the microphone on, such as a video call, pauses a song as soon as it
+  starts. Press space to play on.
 - A misspelled sound name is not an error: it is silent, and `.superdirt.log` says so.
 - Patterns are Haskell code and can do anything your user can. Only send ones you trust.
 
