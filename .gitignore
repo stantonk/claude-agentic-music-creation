@@ -4,3 +4,4 @@
 .player.sock
 .superdirt.log
 __pycache__/
+.venv/

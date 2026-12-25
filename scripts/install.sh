@@ -4,6 +4,7 @@
 #
 #   scripts/install.sh --check   report what is installed; changes nothing
 #   scripts/install.sh           install whatever is missing
+#   scripts/install.sh --listen  also install the tools that take recordings apart (optional, about 900 MB)
 #
 # Safe to re-run. It never uses sudo or edits your shell config.
 # SuperDirt, Vowel, Dirt-Samples and tidal-drum-machines are installed with
@@ -17,6 +18,7 @@
 #   delete $PLUGINS and $INSTRUMENTS
 #   brew uninstall --cask supercollider; brew uninstall ghcup
 #   delete .tidal-env in this repo
+#   delete .venv in this repo, and ~/.cache/torch/hub/checkpoints, if you used --listen
 #   delete ~/.ghcup and ~/.cabal, if you use Haskell for nothing else
 set -euo pipefail
 
@@ -46,6 +48,8 @@ CABAL="$HOME/.ghcup/bin/cabal-$CABAL_VERSION"
 TIDAL_ENV="$REPO/.tidal-env" # tells GHC where this project's Tidal is
 
 has_supercollider() { [ -x "$SCLANG" ]; }
+# The versions are pinned in uv.lock.
+has_listen() { [ -x "$REPO/.venv/bin/python" ] && "$REPO/.venv/bin/python" -c 'import librosa, demucs' 2>/dev/null; }
 has_ghcup() { command -v ghcup >/dev/null; }
 has_ghc() { [ -x "$GHC" ]; }
 has_cabal() { [ -x "$CABAL" ]; }
@@ -222,6 +226,15 @@ install_all() {
   fi
 }
 
+install_listen() {
+  if ! command -v uv >/dev/null; then
+    echo "ERROR: uv is required: https://docs.astral.sh/uv/" >&2
+    exit 1
+  fi
+  echo "==> Installing the listening tools into .venv"
+  (cd "$REPO" && uv sync --group listen)
+}
+
 # report LABEL COMMAND [ARGS...]
 report() {
   local label="$1"
@@ -248,11 +261,17 @@ check_all() {
   report "GHC $GHC_VERSION" has_ghc
   report "cabal $CABAL_VERSION" has_cabal
   report "Tidal $TIDAL_VERSION loads in GHC" has_tidal
+  if has_listen; then
+    echo "  ok       listening tools"
+  else
+    echo "  absent   listening tools (optional: scripts/install.sh --listen)"
+  fi
   return $MISSING
 }
 
 case "${1:-}" in
   --check) check_all ;;
   "") install_all; echo; check_all ;;
-  *) echo "usage: $0 [--check]" >&2; exit 2 ;;
+  --listen) install_all; install_listen; echo; check_all ;;
+  *) echo "usage: $0 [--check | --listen]" >&2; exit 2 ;;
 esac

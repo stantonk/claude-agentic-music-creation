@@ -2,6 +2,17 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+Run `scripts/install.sh --listen` to get this. Nothing else changes.
+
+### Added
+
+- Learn from a finished song. `uv run python -m agentic_music.listen song.m4a` finds its tempo
+  and sections, splits it into drums, bass line, voice and the rest, and shows what changes
+  in the bars before each drop
+- `scripts/install.sh --listen` installs the tools this needs. It is optional, and about 900 MB
+
 ## 2026-12-25: Finish a whole mix
 
 Restart the engine to get this. No need to run the installer again.

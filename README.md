@@ -25,6 +25,12 @@ Then, in this folder:
 It installs everything else: SuperCollider, Tidal, the synths and the samples. It is
 safe to run again, and `scripts/install.sh --check` shows what is missing.
 
+To take recordings of whole songs apart as well, run `scripts/install.sh --listen`. It is
+optional, needs [uv](https://docs.astral.sh/uv/), and adds about 900 MB of Python libraries
+in `.venv`, including [Demucs](https://github.com/facebookresearch/demucs), which splits a
+song into drums, bass, voice and the rest. Everything runs on your own computer. Run things
+that use them with `uv run python`.
+
 The drum samples come from [tidal-drum-machines](https://github.com/geikha/tidal-drum-machines),
 which doesn't state a license. Keep that in mind if you plan to release music made with them.
 
@@ -211,6 +217,18 @@ Set it from 0 (off) to 1 on `d1`, and it works on every channel:
 
 It starts with the first sound on `d1`. If `d1` comes in later than the rest, add a silent
 sound to it, so the start is finished too: `stack [..., sound "bd" # gain 0]`.
+
+## Learn from a finished song
+
+With the listening tools installed (`scripts/install.sh --listen`), take a recording of a
+whole song apart:
+
+    uv run python -m agentic_music.listen song.m4a
+
+It finds the tempo and the bars, splits the song into drums, bass line, voice and the rest,
+and prints its sections: where the kick, claps and hats play, how loud and how wide each part
+is, and what changes over the eight bars before each drop. The section names are a rough
+guess. Silence at the start of the recording doesn't matter. Nothing leaves your computer.
 
 ## Record
 

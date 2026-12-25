@@ -1,0 +1,15 @@
+[project]
+name = "agentic-music"
+version = "0"
+description = "Make music with an agent, in Tidal"
+requires-python = ">=3.11,<3.14"
+# The engine, the player and their tests need nothing but Python itself.
+dependencies = []
+
+[dependency-groups]
+# Taking recordings apart, about 900 MB: `scripts/install.sh --listen`
+# Demucs splits a song into drums, bass, voice and the rest.
+listen = ["numpy", "scipy", "librosa", "soundfile", "demucs"]
+
+[tool.uv]
+package = false

@@ -109,6 +109,12 @@ To check a long song quickly, raise its `setcps` in the copy you check.
 - Look for the long notes and the beat they land on, then fit the quick ones between.
 - Say which notes you are unsure of. If the timing won't settle, offer a click track.
 
+## Learning from a finished song
+
+`uv run python -m agentic_music.listen song.m4a` shows a whole song's tempo, sections and
+drops, with the drums, bass line, voice and the rest measured apart. Run it on a song they
+admire and on a recording of ours, and compare. See "Learn from a finished song" in `README.md`.
+
 ## The example scripts
 
 `examples/` has scripts that found the notes in earlier recordings. Run one with
