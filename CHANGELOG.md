@@ -9,7 +9,8 @@ Restart the engine to get `riser`, and run `scripts/install.sh --listen` to get 
 ### Added
 
 - `riser`, the rush of air before a drop: one long note of soft noise that comes out of
-  nothing, gets brighter and rushes in. See "A big trance synth" in `README.md`
+  nothing, gets brighter and rushes in. `pF "clearlows"` cuts its rumble away at the very end,
+  so the drop's bass lands in empty space. See "A big trance synth" in `README.md`
 
 - Learn from a finished song. `uv run python -m agentic_music.listen song.m4a` finds its tempo
   and sections, splits it into drums, bass line, voice and the rest, and shows what changes

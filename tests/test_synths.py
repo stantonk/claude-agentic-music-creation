@@ -75,6 +75,7 @@ class RiserTest(unittest.TestCase):
             "sooner": {"late": 2},
             "held": {"risefrom": 2000, "riseto": 2000},
             "held_plain": {"risefrom": 2000, "riseto": 2000, "jet": 0},
+            "cleared": {"clearlows": 600},
         }, synth="riser")
 
     def test_it_gets_brighter_all_the_way_up(self):
@@ -117,6 +118,13 @@ class RiserTest(unittest.TestCase):
         rumble = sum(strength(sound, low) for low in range(60, 160, 5))
         higher = sum(strength(sound, high) for high in range(400, 500, 5))
         self.assertGreater(rumble, 2 * higher)
+
+    def test_clearlows_empties_the_rumble_only_at_the_very_end(self):
+        usual, _ = self.rendered["rise"]
+        cleared, _ = self.rendered["cleared"]
+        rumble = lambda sound: sum(strength(sound, low) for low in range(60, 125, 5))
+        self.assertLess(rumble(between(cleared, 1.8, 1.98)), 0.5 * rumble(between(usual, 1.8, 1.98)))
+        self.assertAlmostEqual(1, rumble(between(cleared, 1.0, 1.5)) / rumble(between(usual, 1.0, 1.5)), delta=0.5)
 
     def test_each_ear_hears_its_own_noise(self):
         self.assertGreater(difference(self.rendered["rise"]), 1)

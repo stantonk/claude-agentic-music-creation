@@ -35,10 +35,13 @@
 		// through a filter that opens from `risefrom` to `riseto` (in Hz) over the note. It comes out of nothing,
 		// rushes in at the end and stops dead. `jet` is how much it rings like a plane going over (0 to 1).
 		// `late` is how long it waits before rushing in: 5 is the last third of the note, and 2 is most of it.
-		SynthDef(\riser, { |out, sustain = 1, pan = 0, risefrom = 300, riseto = 9000, jet = 0.5, late = 5|
+// `clearlows` (in Hz) is how high its rumble is cut away by the very end, so the drop's bass lands in
+// empty space. The rumble stays whole until the last eighth of the note. 40 leaves it alone.
+		SynthDef(\riser, { |out, sustain = 1, pan = 0, risefrom = 300, riseto = 9000, jet = 0.5, late = 5, clearlows = 40|
 			var cutoff = XLine.kr(risefrom, riseto, sustain);
 			var noise = { PinkNoise.ar } ! 2;
-			var air = HPF.ar(RLPF.ar(noise, cutoff, 0.5), 40) * 3;
+			var floor = 40 * ((clearlows / 40) ** (Line.kr(0, 1, sustain) ** 8));
+	var air = HPF.ar(RLPF.ar(noise, cutoff, 0.5), floor) * 3;
 			var ring = CombL.ar(air, 0.05, 4 / cutoff, 54 / cutoff);
 			var rush = EnvGen.ar(Env([0, 1, 0], [0.995, 0.005], [late, 0]), timeScale: sustain, doneAction: 2);
 			Out.ar(out, DirtPan.ar(air + (jet * ring), numChannels, pan, rush));

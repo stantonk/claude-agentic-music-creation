@@ -217,6 +217,8 @@ over the second half and stops dead.
 - `pF "risefrom"` and `pF "riseto"` are where the brightness starts and ends, in Hz (300 and 9000)
 - `pF "jet"` is how much it rings like a plane going over (0.5). 0 is plain air
 - `pF "late"` is how long it waits before rushing in (5). Lower numbers bring it in sooner
+- `pF "clearlows"` cuts its rumble away in the last moments, up to this many Hz, so the drop's
+  bass lands in empty space (40, which leaves it alone). 110 kept the whoosh full; 300 was too thin
 
 It rings at a quarter of its brightness, so set `riseto` to four times a note in the song's key.
 "Dance music" in [docs/mixing.md](docs/mixing.md) has what worked.

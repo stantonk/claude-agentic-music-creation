@@ -73,6 +73,8 @@ From mixing one trance song by ear, comparing versions at the same loudness:
   the rolling bass.
 - **Keep the deep lows empty before the drop.** `# hpf 100` on the whoosh lets the first kick
   land in empty space. At 150 the whoosh sounded thin.
+- **The whoosh fills the deep lows in the last beat,** when it is loudest. `pF "clearlows" 110`
+  cuts them only at the very end. At 300 the whoosh wasn't prominent enough.
 - **Dropping the chords in the last bar** took too much away in this song. It may suit another.
 - **Match the loudness before comparing.** The louder version nearly always seems better.
 - **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
