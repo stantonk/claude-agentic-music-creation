@@ -2,7 +2,7 @@
 
 What changed for people who use this, newest first.
 
-## Unreleased
+## 2026-12-25: Learn from a finished song, and the rush before a drop
 
 Restart the engine to get `riser`, and run `scripts/install.sh --listen` to get the listening tools.
 
