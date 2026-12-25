@@ -49,6 +49,10 @@ From mixing one trance song by ear, comparing versions at the same loudness:
 - **Keep side cymbals together.** A ride on the right, in the gaps between the left one's taps,
   sounded out of time. Taking turns being louder still felt odd. The same steps and the
   same accents, at `pan 0.25` and `0.75`, fixed it.
+- **A riff beats a scale.** This is about the tune, not the mix, but it made a big difference. A
+  tune that walked up and down the scale sounded like music theory. Mostly one note, in a
+  bouncy rhythm, repeated while the chords changed under it, made it danceable. Leave a
+  short stop before it.
 - **Match the loudness before comparing.** The louder version nearly always seems better.
 - **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
   showed that the bass could be heard.
