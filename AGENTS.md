@@ -115,6 +115,20 @@ To check a long song quickly, raise its `setcps` in the copy you check.
 sections and drops, with the drums, bass line, voice and the rest measured apart. Run it on a song they
 admire and on a recording of ours, and compare. See "Learn from a finished song" in `README.md`.
 
+## Measuring one part of a song
+
+`measure/` has scripts that answer one question about a stretch of a recording, for a song they
+admire and for ours. Give each the song and the first and last bar, from `listen`'s sections:
+
+- `uv run python -m measure.width song.m4a 38 54`: where the width comes from, by part and by pitch.
+- `uv run python -m measure.synths song.m4a 38 54`: how bright and wide the synths are, and how far they dip on each kick.
+- `uv run python -m measure.bass song.m4a 38 54`: the bass line's tone, where its notes fall against the kick, and its notes.
+- `uv run python -m measure.melody song.m4a 30 38 4`: the sung tune, a note per sixteenth. The last number is the key note, counted from C as 0.
+
+The first run on a song takes minutes and saves its separated parts beside it as `song.m4a.stems.npz`.
+They were written on the spot and have no tests. Measure before guessing, and measure a recording
+of ours again after a change before saying it worked.
+
 ## The example scripts
 
 `examples/` has scripts that found the notes in earlier recordings. Run one with

@@ -75,6 +75,17 @@ From mixing one trance song by ear, comparing versions at the same loudness:
   land in empty space. At 150 the whoosh sounded thin.
 - **The whoosh fills the deep lows in the last beat,** when it is loudest. `pF "clearlows" 110`
   cuts them only at the very end. At 300 the whoosh wasn't prominent enough.
+- **The bass stays out of the kick's way.** In three songs we admired, the bass was silent on
+  every kick, filled the space between, and held one low note per chord. Ours played on the kicks,
+  in short stabs that jumped an octave, and was heard as a bit cheesy. An off-beat bass on one
+  held note (`note ("[~ 0]*4" + roots)`), with the same sound, was heard as better.
+- **Loud parts in the middle swamp the sides.** Chord stabs hard left and right did not widen a
+  chorus at all when measured, because the tune, piano and drone in the middle were much louder.
+  Playing the tune itself at both sides as well (`pan 0` and `pan 1`, one copy `|+ note 0.05`),
+  with the middle copy and the piano turned down, took the sides from about 10 dB under the middle
+  to about 5, and was heard as definitely better. Measure a recording before saying it is wider.
+- **Opening `lpf` does not brighten `trancesaw`.** It has little up there to let through. Hats added
+  more air than the filters did.
 - **Dropping the chords in the last bar** took too much away in this song. It may suit another.
 - **Match the loudness before comparing.** The louder version nearly always seems better.
 - **Take parts away to check them.** Playing only the kick and bass, then bringing the rest back,
@@ -93,6 +104,56 @@ Not tried yet:
   automation and hidden layers. We only tried slowly brightening the synths, which was hard to hear.
 - [Cut the lows from the reverb](https://tracksensei.com/blog/how-to-mix-trance), and turn it down
   just before the drop.
+
+## Sounds that came out cheesy
+
+The sound of each instrument matters more than its level. On one pop song, five rounds of balance,
+width and borrowed parts were not heard as any improvement. What was heard, straight away, was
+which sounds were fake.
+
+- A saw synth with a vowel filter, held in chords as an "ahhh" choir, was heard as horns.
+- `superhammond` with vibrato, used as a whistle, was heard as cheesy.
+- A lead guitar with vibrato playing a sung pop tune over bright piano was heard as cheesy. The
+  choir and the whistle were still playing, so some of that may have been theirs.
+- Liked so far: `trancesaw` as a lead and a pad, `grandpiano` stabs with 909 drums and a `supersaw`
+  bass, and the `riser`.
+
+A guess from these, not yet tested: a synth standing in for a voice, a choir or a whistle is what
+makes a song sound like video game music. Let a synth be a synth, and use a recorded instrument
+when the part needs a real one.
+
+Matching a favourite song by a few numbers is not enough. Its kick was deeper and longer than the
+909's, and a kick chosen to match its pitch and length alone (`yamaharm50bd` with `n 92`) was
+"directionally closer, but not the same", and the 909 was preferred to it. Matching the whole shape
+(loudness from deep to bright, every 10 ms) found `rolandr70bd` with `n 13`: played next to the
+favourite's own kick, lifted out of the song, the real one still won, "but both are good". That kick
+is a hard knock around 200 to 400 Hz for 20 ms, then a hum at 30 to 55 Hz held level for 0.2 s and
+cut off sharply.
+
+The same shape matching failed on the backbeat. The favourite's is closer to a snare than a clap,
+and the nearest snare by shape (`rolandddr30sd` with `n 6`, `speed 0.8`) was not liked, while the
+909 clap, twice as far off by the numbers, was "good" beside the real one.
+
+Measurements offer choices. Ears pick, and each song gets the drums that suit it.
+
+When a song isn't working, don't paste in what worked on another song. Play each sound alone and
+ask which ones are bad.
+
+## How one favourite keeps its kick clear
+
+Measured in the synths of both drops of a favourite (126 BPM, the one whose drop hits hardest),
+against both drops of our trance song:
+
+| | The favourite | Ours |
+|---|---|---|
+| Dip on each kick | 12 to 15 dB, back up over half a beat | 7 dB |
+| Above 8 kHz | about 7 dB more | duller, heavy from 500 Hz to 2 kHz |
+| 100 to 250 Hz | spread wide | nearly all in the middle |
+| Where synth notes start | only between the kicks | on the kicks too |
+
+Its synths get out of the way of every kick twice over: they duck hard, and no note starts on a
+kick. A second favourite does neither (a 1 to 2 dB dip, notes on the kick, a darker top) and is
+still liked, so this is one way to make a drop hit, not a rule. Not yet tried in a song of ours.
 
 ## From reading
 

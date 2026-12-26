@@ -11,6 +11,11 @@ Nothing to install or restart, if you already have the listening tools.
 - `uv run python -m agentic_music.listen song.m4a` now also prints the song's key, the chord in
   each bar and the note the bass plays under it. Each chord's place in the key is shown as well,
   so songs in different keys can be compared
+- `measure/` has four small scripts that compare one part of a finished song with ours: where its
+  width comes from, how bright its synths are, what its bass line does against the kick, and the
+  notes of its sung tune. See "Measuring one part of a song" in `AGENTS.md`
+- New lessons in `docs/mixing.md` and `docs/song-structure.md`: ending a song, the section before
+  a chorus, a bass that stays out of the kick's way, and where a wide chorus gets its width
 
 ## 2026-12-25: Learn from a finished song, and the rush before a drop
 

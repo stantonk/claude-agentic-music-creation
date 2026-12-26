@@ -5,3 +5,4 @@
 .superdirt.log
 __pycache__/
 .venv/
+songs/*.npz
