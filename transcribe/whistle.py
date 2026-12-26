@@ -2,19 +2,19 @@
 
 A whistle is almost a pure tone, so the loudest frequency is the note.
 
-    python3 -m examples.whistle whistle.wav
+    python3 -m transcribe.whistle whistle.wav
 """
 import cmath
 import math
 import multiprocessing
 import sys
 
-from examples.audio import RATE
-from examples.audio import Note
-from examples.audio import read_wav
-from examples.audio import show
-from examples.audio import slices
-from examples.audio import strongest
+from transcribe.audio import RATE
+from transcribe.audio import Note
+from transcribe.audio import read_wav
+from transcribe.audio import show
+from transcribe.audio import slices
+from transcribe.audio import strongest
 
 SLICE = 640   # 40 ms
 HOP = 160     # 10 ms

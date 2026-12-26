@@ -3,18 +3,18 @@
 The loudest frequency in a voice is often an overtone, not the note. YIN slides the
 sound against itself to find how long it takes to repeat.
 
-    python3 -m examples.voice humming.wav
+    python3 -m transcribe.voice humming.wav
 """
 import multiprocessing
 import sys
 
-from examples.audio import RATE
-from examples.audio import Note
-from examples.audio import loudness
-from examples.audio import read_wav
-from examples.audio import show
-from examples.audio import slices
-from examples.audio import yin
+from transcribe.audio import RATE
+from transcribe.audio import Note
+from transcribe.audio import loudness
+from transcribe.audio import read_wav
+from transcribe.audio import show
+from transcribe.audio import slices
+from transcribe.audio import yin
 
 WINDOW = 700  # 44 ms
 HOP = 160     # 10 ms

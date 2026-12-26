@@ -3,20 +3,20 @@
 A pluck is a jump in volume. YIN finds its note, read a few times as the thump of the
 pick fades, and an FFT shows the overtones and other strings.
 
-    python3 -m examples.guitar guitar.wav
+    python3 -m transcribe.guitar guitar.wav
 """
 import sys
 import typing
 
-from examples.audio import RATE
-from examples.audio import db
-from examples.audio import loudness
-from examples.audio import midi
-from examples.audio import name
-from examples.audio import read_wav
-from examples.audio import slices
-from examples.audio import spectrum
-from examples.audio import yin
+from transcribe.audio import RATE
+from transcribe.audio import db
+from transcribe.audio import loudness
+from transcribe.audio import midi
+from transcribe.audio import name
+from transcribe.audio import read_wav
+from transcribe.audio import slices
+from transcribe.audio import spectrum
+from transcribe.audio import yin
 
 HOP = 160     # 10 ms
 WINDOW = 640  # 40 ms

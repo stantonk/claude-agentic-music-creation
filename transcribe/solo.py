@@ -2,17 +2,17 @@
 
 Follows the loudest frequency where the lead plays, so it works best on a clean solo.
 
-    python3 -m examples.solo solo.wav
+    python3 -m transcribe.solo solo.wav
 """
 import multiprocessing
 import sys
 
-from examples.audio import RATE
-from examples.audio import Note
-from examples.audio import read_wav
-from examples.audio import show
-from examples.audio import slices
-from examples.audio import strongest
+from transcribe.audio import RATE
+from transcribe.audio import Note
+from transcribe.audio import read_wav
+from transcribe.audio import show
+from transcribe.audio import slices
+from transcribe.audio import strongest
 
 SLICE = 1024  # 64 ms
 HOP = 320     # 20 ms

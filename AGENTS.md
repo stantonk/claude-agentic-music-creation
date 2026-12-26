@@ -104,7 +104,7 @@ To check a long song quickly, raise its `setcps` in the copy you check.
 ## Turning a recording into notes
 
 - Convert it with `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, then find
-  the notes, with your own script or one from `examples/`.
+  the notes, with your own script or one from `transcribe/`.
 - Find the range first. A whistle can be two octaves above a voice.
 - Look for the long notes and the beat they land on, then fit the quick ones between.
 - Say which notes you are unsure of. If the timing won't settle, offer a click track.
@@ -129,10 +129,10 @@ The first run on a song takes minutes and saves its separated parts beside it as
 They were written on the spot and have no tests. Measure before guessing, and measure a recording
 of ours again after a change before saying it worked.
 
-## The example scripts
+## The transcribing scripts
 
-`examples/` has scripts that found the notes in earlier recordings. Run one with
-`python3 -m examples.voice out.wav`:
+`transcribe/` has scripts that found the notes in earlier recordings. Run one with
+`python3 -m transcribe.voice out.wav`:
 
 - `whistle`: whistling. Takes the loudest frequency, and allows for being out of tune.
 - `voice`: humming and singing, where an overtone can be louder than the note.

@@ -5,16 +5,16 @@ import tempfile
 import unittest
 import wave
 
-from examples.audio import RATE
-from examples.audio import name
-from examples.audio import read_wav
-from examples.guitar import plucks
-from examples.solo import solo_notes
-from examples.voice import voice_notes
-from examples.whistle import whistle_notes
+from transcribe.audio import RATE
+from transcribe.audio import name
+from transcribe.audio import read_wav
+from transcribe.guitar import plucks
+from transcribe.solo import solo_notes
+from transcribe.voice import voice_notes
+from transcribe.whistle import whistle_notes
 
 
-class ExamplesTest(unittest.TestCase):
+class TranscribeTest(unittest.TestCase):
 
     def test_whistle(self):
         samples = silence(.2) + tone(90, .5) + silence(.1) + tone(85, .3) + silence(.2)

@@ -6,6 +6,11 @@ What changed for people who use this, newest first.
 
 Nothing to install or restart, if you already have the listening tools.
 
+### Changed
+
+- The folder of scripts that turn a recording into notes is now `transcribe/`, not `examples/`.
+  Run them as `python3 -m transcribe.voice memo.wav`
+
 ### Added
 
 - `uv run python -m agentic_music.listen song.m4a` now also prints the song's key, the chord in
