@@ -265,6 +265,10 @@ To look closer at one part, give a script in `measure/` the song and the first a
 
 The first run on a song takes a few minutes and saves the split parts beside it.
 
+Claude uses these in a loop to improve your song: play a version, record it while you listen,
+measure it against the lessons in `docs/`, change what falls short, and measure again. See
+"Making a song better" in `AGENTS.md`.
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:

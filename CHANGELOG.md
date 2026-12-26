@@ -17,6 +17,8 @@ Nothing to install or restart, if you already have the listening tools.
 - `measure/` compares one part of a finished song with ours: where the width comes from, how
   bright the synths are, what the bass does against the kick, and the notes of the sung tune.
   See "Measuring one part of a song" in `AGENTS.md`
+- "Making a song better" in `AGENTS.md`: the loop of play, record, measure your song against the
+  lessons in `docs/`, change and measure again
 - Lessons in `docs/song-structure.md`: ending a song, a verse with its own tune, the section
   before a chorus, and snare rolls
 - Lessons in `docs/mixing.md`: a bass that stays out of the kick's way, and where a wide chorus

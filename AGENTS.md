@@ -129,6 +129,26 @@ The first run on a song takes minutes and saves its separated parts beside it as
 They were written on the spot and have no tests. Measure before guessing, and measure a recording
 of ours again after a change before saying it worked.
 
+## Making a song better
+
+Improve their song against what this repo has already learned. `docs/song-structure.md` and
+`docs/mixing.md` hold what worked, by ear and by measurement:
+
+1. Read both guides first, and apply them as principles. Don't copy another song's parts.
+2. Save each change as a new numbered file, so any version can be played again.
+3. Play from just before the spot that changed, and say what to listen for. Change one thing at
+   a time. Their ears decide.
+4. When they want it measured, record while they listen. Start
+   `python3 -m agentic_music.record song-3.wav --seconds 206` in the background, then play the
+   song from the top. One whole chorus on the recording is enough.
+5. Run `listen` and the `measure` scripts on the recording, and check the numbers against the
+   guides: whether the drums lead the chorus, how wide and bright it is, where the bass falls
+   against the kick.
+6. Find the cause before changing anything: which part, and which pitches. Then change it, record
+   again and measure again. Say plainly what did not move.
+7. Write what they heard as better into the guides, in the words they used, so the next song
+   starts from there.
+
 ## The transcribing scripts
 
 `transcribe/` has scripts that found the notes in earlier recordings. Run one with
