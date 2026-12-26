@@ -2,25 +2,25 @@
 
 What changed for people who use this, newest first.
 
-## Unreleased
+## 2026-12-26: Hear chords, measure one part, and lessons from producing a song
 
 Nothing to install or restart, if you already have the listening tools.
 
 ### Changed
 
-- The folder of scripts that turn a recording into notes is now `transcribe/`, not `examples/`.
-  Run them as `python3 -m transcribe.voice memo.wav`
+- `examples/` is now `transcribe/`. Run its scripts as `python3 -m transcribe.voice memo.wav`
 
 ### Added
 
-- `uv run python -m agentic_music.listen song.m4a` now also prints the song's key, the chord in
-  each bar and the note the bass plays under it. Each chord's place in the key is shown as well,
-  so songs in different keys can be compared
-- `measure/` has four small scripts that compare one part of a finished song with ours: where its
-  width comes from, how bright its synths are, what its bass line does against the kick, and the
-  notes of its sung tune. See "Measuring one part of a song" in `AGENTS.md`
-- New lessons in `docs/mixing.md` and `docs/song-structure.md`: ending a song, the section before
-  a chorus, a bass that stays out of the kick's way, and where a wide chorus gets its width
+- `listen` also prints a song's key, the chord in each bar, each chord's place in the key, and
+  the bass note under it
+- `measure/` compares one part of a finished song with ours: where the width comes from, how
+  bright the synths are, what the bass does against the kick, and the notes of the sung tune.
+  See "Measuring one part of a song" in `AGENTS.md`
+- Lessons in `docs/song-structure.md`: ending a song, a verse with its own tune, the section
+  before a chorus, and snare rolls
+- Lessons in `docs/mixing.md`: a bass that stays out of the kick's way, and where a wide chorus
+  gets its width
 
 ## 2026-12-25: Learn from a finished song, and the rush before a drop
 
