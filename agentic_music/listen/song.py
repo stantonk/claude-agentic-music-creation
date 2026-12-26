@@ -9,6 +9,7 @@ import numpy
 import scipy.signal
 import soundfile
 
+from agentic_music.listen.harmony import pitch_classes
 from agentic_music.listen.stems import RATE
 from agentic_music.listen.stems import separate
 
@@ -25,6 +26,7 @@ class Song(typing.NamedTuple):
     start: float  # seconds, where bar 0 begins
     beats: dict   # name -> one value per beat: BANDS, PARTS, level, hats, kick, clap, width
     bars: dict    # the same, per bar
+    notes: dict   # "rest" and "bassline" -> per bar, how strong each of the 12 notes is, from C
 
     def seconds(self, bar):
         return self.start + bar * 4 * 60 / self.bpm
@@ -82,7 +84,10 @@ def listen(path):
     skip, end = sounding[0], sounding[-1] + 1
     bars = {name: values[skip:end] for name, values in bars.items()}
     beats = {name: values[offset + skip * 4:offset + end * 4] for name, values in beats.items()}
-    return Song(bpm, (first + (offset + skip * 4) * period) * FRAME, beats, bars)
+    start = (first + (offset + skip * 4) * period) * FRAME
+    edges = ((start + numpy.arange(end - skip + 1) * 4 * 60 / bpm) * RATE).astype(int)
+    notes = {"rest": pitch_classes(parts["rest"], edges, 100, 1000), "bassline": pitch_classes(parts["bassline"], edges, 30, 250)}
+    return Song(bpm, start, beats, bars, notes)
 
 
 def power(samples, low, high):

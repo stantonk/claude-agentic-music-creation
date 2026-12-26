@@ -2,6 +2,16 @@
 
 What changed for people who use this, newest first.
 
+## Unreleased
+
+Nothing to install or restart, if you already have the listening tools.
+
+### Added
+
+- `uv run python -m agentic_music.listen song.m4a` now also prints the song's key, the chord in
+  each bar and the note the bass plays under it. Each chord's place in the key is shown as well,
+  so songs in different keys can be compared
+
 ## 2026-12-25: Learn from a finished song, and the rush before a drop
 
 Restart the engine to get `riser`, and run `scripts/install.sh --listen` to get the listening tools.

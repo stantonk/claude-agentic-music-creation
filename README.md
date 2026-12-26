@@ -246,6 +246,14 @@ and prints its sections: where the kick, claps and hats play, how loud and how w
 is, and what changes over the eight bars before each drop. The section names are a rough
 guess. Silence at the start of the recording doesn't matter. Nothing leaves your computer.
 
+It also prints the key, and the chord in each bar of every section, with each chord's place in
+the key in brackets: `Em Em C D  (i i bVI bVII)`. Small letters are minor chords. Those numbers
+let you compare songs in different keys. Bass notes are shown where they aren't the chords' own.
+
+Its limits: one chord a bar, major and minor chords only, and one key for the whole song, so a
+song that changes key reads against the key it spends longest in. A sound that slides in pitch,
+like a rising synth in a build, gives chords that mean nothing. It assumes normal tuning.
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:
