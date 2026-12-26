@@ -254,6 +254,17 @@ Its limits: one chord a bar, major and minor chords only, and one key for the wh
 song that changes key reads against the key it spends longest in. A sound that slides in pitch,
 like a rising synth in a build, gives chords that mean nothing. It assumes normal tuning.
 
+To look closer at one part, give a script in `measure/` the song and the first and last bar:
+
+| Command | What it shows |
+|---|---|
+| `uv run python -m measure.width song.m4a 38 54` | Where the width comes from, by part and by pitch |
+| `uv run python -m measure.synths song.m4a 38 54` | How bright and wide the synths are, and how far they dip on each kick |
+| `uv run python -m measure.bass song.m4a 38 54` | The bass line's tone, its notes, and where they fall against the kick |
+| `uv run python -m measure.melody song.m4a 30 38 4` | The sung tune, note by note. The last number is the key note, counting C as 0 |
+
+The first run on a song takes a few minutes and saves the split parts beside it.
+
 ## Record
 
 Save what the engine is playing to a WAV file, from another terminal:
